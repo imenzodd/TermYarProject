@@ -28,12 +28,18 @@ import {
   Compass,
   ArrowRight,
   Sun,
-  Moon
+  Moon,
+  Network,
+  LayoutGrid,
+  CreditCard,
+  BarChart3,
+  FileCheck2
 } from 'lucide-react';
 import { InteractiveBusinessModelCanvas } from './InteractiveBusinessModelCanvas';
 import { InteractiveSemesterHealthSimulator } from './InteractiveSemesterHealthSimulator';
 import { InteractiveCustomerJourney } from './InteractiveCustomerJourney';
 import { InteractiveMarketEconomics } from './InteractiveMarketEconomics';
+import { BusinessDossierPhase2 } from './BusinessDossierPhase2';
 import { toPersianDigits } from '../utils/persian';
 
 interface BusinessDossierViewProps {
@@ -86,6 +92,13 @@ export const BusinessDossierView: React.FC<BusinessDossierViewProps> = ({
         'scenarios',
         'validation-plan',
         'synthesis',
+        'p2-audit',
+        'p2-value-prop',
+        'p2-use-exchange',
+        'p2-intermediation',
+        'p2-bmc',
+        'p2-revenue',
+        'p2-competitors',
       ];
 
       for (const sectionId of sections) {
@@ -146,6 +159,13 @@ export const BusinessDossierView: React.FC<BusinessDossierViewProps> = ({
     { id: 'scenarios', label: '۸. سناریوهای عملیاتی', short: 'سناریوها', icon: Activity },
     { id: 'validation-plan', label: '۹. اعتبارسنجی اولیه', short: 'اعتبارسنجی', icon: CheckCircle2 },
     { id: 'synthesis', label: '۱۰. جمع‌بندی تحلیلی', short: 'جمع‌بندی', icon: Award },
+    { id: 'p2-audit', label: 'فاز ۲: ممیزی وضعیت سامانه', short: 'ممیزی فاز ۲', icon: FileCheck2 },
+    { id: 'p2-value-prop', label: 'فاز ۲ (۱): ارزش پیشنهادی', short: 'ارزش پیشنهادی', icon: Target },
+    { id: 'p2-use-exchange', label: 'فاز ۲ (۲): ارزش مصرفی و مبادله‌ای', short: 'مصرفی/مبادله‌ای', icon: Scale },
+    { id: 'p2-intermediation', label: 'فاز ۲ (۳): واسطه‌گری دیجیتال', short: 'واسطه‌گری', icon: Network },
+    { id: 'p2-bmc', label: 'فاز ۲ (۴): بوم مدل کسب‌وکار', short: 'بوم فاز ۲', icon: LayoutGrid },
+    { id: 'p2-revenue', label: 'فاز ۲ (۵): معماری فریمیوم', short: 'فریمیوم', icon: CreditCard },
+    { id: 'p2-competitors', label: 'فاز ۲ (۶): تحلیل رقبا', short: 'تحلیل رقبا', icon: BarChart3 },
   ];
 
   const currentSectionObj = navItems.find((n) => n.id === activeSection) || navItems[0];
@@ -225,6 +245,16 @@ export const BusinessDossierView: React.FC<BusinessDossierViewProps> = ({
                 <span>ورود به سامانه ترم‌یار</span>
               </button>
             )}
+
+            {/* Quick Jump to Phase 2 */}
+            <button
+              onClick={() => scrollToSection('p2-audit')}
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 transition-colors cursor-pointer"
+              title="رفتن مستقیم به بخش‌های فاز دوم تحلیل کسب‌وکار"
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span className="text-[11px]">فاز دوم</span>
+            </button>
 
             {/* Print / Save PDF */}
             <button
@@ -1924,6 +1954,11 @@ export const BusinessDossierView: React.FC<BusinessDossierViewProps> = ({
             </div>
           </div>
         </section>
+
+        {/* ========================================================= */}
+        {/* PHASE 2: ACADEMIC E-COMMERCE BUSINESS ANALYSIS */}
+        {/* ========================================================= */}
+        <BusinessDossierPhase2 />
       </main>
 
       {/* Floating Liquid Glass Reading Progress HUD Capsule */}
