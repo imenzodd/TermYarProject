@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   initialCourses,
   initialMarketItems,
@@ -10,14 +10,32 @@ import {
   AcademicResource,
   Course,
   CourseSchedule,
+  MarketConfig,
   MarketItem,
+  MarketTransaction,
   NeedRequest,
+  NeedResponse,
   ResourceNote,
   StudyLog,
   Task,
   TaskType,
   UserProfile,
 } from './types';
+
+function safeReadStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+const DEFAULT_MARKET_CONFIG: MarketConfig = {
+  commissionRatePercent: 5,
+  defaultDepositPercent: 30,
+};
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { DashboardView } from './components/DashboardView';
@@ -93,9 +111,14 @@ export default function App() {
 
   // Theme state: Supports both Futuristic Dark Liquid Glass and Crisp Light Editorial theme
   const [darkMode, setDarkMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('ty_dark_mode');
-    return saved !== null ? saved === 'true' : true;
+    try {
+      const saved = localStorage.getItem('ty_dark_mode');
+      return saved !== null ? saved === 'true' : true;
+    } catch {
+      return true;
+    }
   });
+  const themeTransitionTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (darkMode) {
@@ -105,10 +128,42 @@ export default function App() {
       document.documentElement.classList.remove('dark');
       document.documentElement.classList.add('light');
     }
-    localStorage.setItem('ty_dark_mode', String(darkMode));
+    try {
+      localStorage.setItem('ty_dark_mode', String(darkMode));
+    } catch {
+      // ignore storage errors
+    }
   }, [darkMode]);
 
-  const toggleDarkMode = () => setDarkMode((prev) => !prev);
+  useEffect(() => {
+    return () => {
+      if (themeTransitionTimerRef.current !== null) {
+        window.clearTimeout(themeTransitionTimerRef.current);
+      }
+    };
+  }, []);
+
+  const toggleDarkMode = () => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!prefersReducedMotion) {
+      if (themeTransitionTimerRef.current !== null) {
+        window.clearTimeout(themeTransitionTimerRef.current);
+      }
+      document.documentElement.classList.add('ty-theme-transitioning');
+      themeTransitionTimerRef.current = window.setTimeout(() => {
+        document.documentElement.classList.remove('ty-theme-transitioning');
+        themeTransitionTimerRef.current = null;
+      }, 470);
+    } else {
+      document.documentElement.classList.remove('ty-theme-transitioning');
+    }
+
+    setDarkMode((prev) => !prev);
+  };
 
   // Active navigation tab (always starts on 'landing' when opening the site link unless ?tab= is explicitly specified)
   const [activeTab, setActiveTab] = useState<string>(() => {
@@ -132,15 +187,13 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // User Profile
-  const [user, setUser] = useState<UserProfile>(() => {
-    const saved = localStorage.getItem('ty_profile_v6');
-    return saved ? JSON.parse(saved) : initialProfile;
-  });
+  const [user, setUser] = useState<UserProfile>(() =>
+    safeReadStorage<UserProfile>('ty_profile_v6', initialProfile)
+  );
 
   // Courses (normalize any legacy presentation-form / glued Persian chars & sort schedule chronologically)
   const [courses, setCourses] = useState<Course[]>(() => {
-    const saved = localStorage.getItem('ty_courses_v6');
-    const parsed: Course[] = saved ? JSON.parse(saved) : initialCourses;
+    const parsed = safeReadStorage<Course[]>('ty_courses_v6', initialCourses);
     return parsed.map((c) => ({
       ...c,
       name: repairLegacyGolestanGluedText(c.name),
@@ -159,34 +212,42 @@ export default function App() {
   });
 
   // Tasks
-  const [tasks, setTasks] = useState<Task[]>(() => {
-    const saved = localStorage.getItem('ty_tasks_v6');
-    return saved ? JSON.parse(saved) : initialTasks;
-  });
+  const [tasks, setTasks] = useState<Task[]>(() =>
+    safeReadStorage<Task[]>('ty_tasks_v6', initialTasks)
+  );
 
   // Market Items
-  const [marketItems, setMarketItems] = useState<MarketItem[]>(() => {
-    const saved = localStorage.getItem('ty_market_v6');
-    return saved ? JSON.parse(saved) : initialMarketItems;
-  });
+  const [marketItems, setMarketItems] = useState<MarketItem[]>(() =>
+    safeReadStorage<MarketItem[]>('ty_market_v6', initialMarketItems)
+  );
 
-  // Need Requests
-  const [needRequests, setNeedRequests] = useState<NeedRequest[]>(() => {
-    const saved = localStorage.getItem('ty_needs_v6');
-    return saved ? JSON.parse(saved) : initialNeedRequests;
-  });
+  // Market Config & Transactions
+  const [marketConfig, setMarketConfig] = useState<MarketConfig>(() =>
+    safeReadStorage<MarketConfig>('ty_market_config_v1', DEFAULT_MARKET_CONFIG)
+  );
+
+  const [marketTransactions, setMarketTransactions] = useState<MarketTransaction[]>(() =>
+    safeReadStorage<MarketTransaction[]>('ty_market_transactions_v1', [])
+  );
+
+  // Need Requests & Responses
+  const [needRequests, setNeedRequests] = useState<NeedRequest[]>(() =>
+    safeReadStorage<NeedRequest[]>('ty_needs_v6', initialNeedRequests)
+  );
+
+  const [needResponses, setNeedResponses] = useState<NeedResponse[]>(() =>
+    safeReadStorage<NeedResponse[]>('ty_need_responses_v1', [])
+  );
 
   // Study sessions
-  const [studyLogs, setStudyLogs] = useState<StudyLog[]>(() => {
-    const saved = localStorage.getItem('ty_study_v6');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [studyLogs, setStudyLogs] = useState<StudyLog[]>(() =>
+    safeReadStorage<StudyLog[]>('ty_study_v6', [])
+  );
 
   // Favorite Items (Marketplace items, courses, tasks)
-  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => {
-    const saved = localStorage.getItem('ty_favs_v6');
-    return saved ? JSON.parse(saved) : ['m-1', 'c-1', 't-1'];
-  });
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
+    safeReadStorage<string[]>('ty_favs_v6', ['m-1', 'c-1', 't-1'])
+  );
 
   // Modals state
   const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
@@ -276,6 +337,22 @@ export default function App() {
     localStorage.setItem('ty_study_v6', JSON.stringify(studyLogs));
   }, [studyLogs]);
 
+  useEffect(() => {
+    localStorage.setItem('ty_favs_v6', JSON.stringify(favoriteIds));
+  }, [favoriteIds]);
+
+  useEffect(() => {
+    localStorage.setItem('ty_market_config_v1', JSON.stringify(marketConfig));
+  }, [marketConfig]);
+
+  useEffect(() => {
+    localStorage.setItem('ty_market_transactions_v1', JSON.stringify(marketTransactions));
+  }, [marketTransactions]);
+
+  useEffect(() => {
+    localStorage.setItem('ty_need_responses_v1', JSON.stringify(needResponses));
+  }, [needResponses]);
+
   // Academic Resources Vault & Notes state
   const [resources, setResources] = useState<AcademicResource[]>([]);
   const [notes, setNotes] = useState<ResourceNote[]>([]);
@@ -350,7 +427,10 @@ export default function App() {
     setTasks(initialTasks);
     setMarketItems(initialMarketItems);
     setNeedRequests(initialNeedRequests);
-    setFavoriteIds(['m-1', 'c-1']);
+    setFavoriteIds(['m-1', 'c-1', 't-1']);
+    setMarketConfig(DEFAULT_MARKET_CONFIG);
+    setMarketTransactions([]);
+    setNeedResponses([]);
   };
 
   // Clear all data (blank slate)
@@ -370,6 +450,8 @@ export default function App() {
     setNeedRequests([]);
     setStudyLogs([]);
     setFavoriteIds([]);
+    setMarketTransactions([]);
+    setNeedResponses([]);
   };
 
   // Handlers
@@ -416,14 +498,82 @@ export default function App() {
     setMarketItems((prev) => [newItem, ...prev]);
   };
 
+  const handleCreateMarketTransaction = (tx: MarketTransaction) => {
+    setMarketTransactions((prev) => [tx, ...prev]);
+    setMarketItems((prev) =>
+      prev.map((item) =>
+        item.id === tx.itemId ? { ...item, status: 'reserved' } : item
+      )
+    );
+  };
+
+  const handleConfirmMarketTransaction = (txId: string) => {
+    const targetTx = marketTransactions.find((t) => t.id === txId);
+    setMarketTransactions((prev) =>
+      prev.map((t) =>
+        t.id === txId ? { ...t, status: 'simulated_confirmed' } : t
+      )
+    );
+    if (targetTx) {
+      setMarketItems((prev) =>
+        prev.map((item) =>
+          item.id === targetTx.itemId
+            ? { ...item, status: targetTx.dealMode === 'rent' ? 'rented' : 'reserved' }
+            : item
+        )
+      );
+    }
+  };
+
+  const handleCancelMarketTransaction = (txId: string) => {
+    const targetTx = marketTransactions.find((t) => t.id === txId);
+    const updatedTransactions = marketTransactions.map((t) =>
+      t.id === txId ? { ...t, status: 'cancelled' as const } : t
+    );
+    setMarketTransactions(updatedTransactions);
+    if (targetTx) {
+      const hasOtherActive = updatedTransactions.some(
+        (t) => t.itemId === targetTx.itemId && t.status !== 'cancelled'
+      );
+      if (!hasOtherActive) {
+        setMarketItems((prev) =>
+          prev.map((item) =>
+            item.id === targetTx.itemId ? { ...item, status: 'available' } : item
+          )
+        );
+      }
+    }
+  };
+
   const handleAddNeedRequest = (newNeed: NeedRequest) => {
     setNeedRequests((prev) => [newNeed, ...prev]);
   };
 
-  const handleRespondToNeed = (requestId: string) => {
+  const handleRespondToNeed = (
+    requestId: string,
+    responsePayload: Omit<NeedResponse, 'id' | 'needId' | 'createdAtJalali' | 'status'>
+  ) => {
+    const newResponse: NeedResponse = {
+      ...responsePayload,
+      id: `nr-${Date.now()}`,
+      needId: requestId,
+      createdAtJalali: new Date().toLocaleDateString('fa-IR'),
+      status: 'submitted',
+    };
+    setNeedResponses((prev) => [newResponse, ...prev]);
     setNeedRequests((prev) =>
       prev.map((r) =>
         r.id === requestId ? { ...r, responsesCount: r.responsesCount + 1 } : r
+      )
+    );
+  };
+
+  const handleToggleNeedStatus = (requestId: string) => {
+    setNeedRequests((prev) =>
+      prev.map((r) =>
+        r.id === requestId
+          ? { ...r, status: r.status === 'open' ? 'fulfilled' : 'open' }
+          : r
       )
     );
   };
@@ -466,13 +616,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen futuristic-bg text-slate-900 dark:text-[#F1F3FA] flex flex-col lg:flex-row w-full max-w-full overflow-x-clip relative selection:bg-[#663AF3] selection:text-white transition-colors">
-      {/* Subtle Atmospheric Lighting Layer (Dark mode only, restrained opacity for visual calm) */}
-      {darkMode && (
-        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-45" aria-hidden="true">
-          <div className="absolute -top-32 end-0 w-[520px] h-[520px] bg-[#663AF3]/10 rounded-full blur-[140px]" />
-          <div className="absolute top-[25%] start-0 w-[440px] h-[440px] bg-[#39A7FF]/8 rounded-full blur-[130px]" />
-        </div>
-      )}
+      {/* Subtle Atmospheric Lighting Layer (cross-fades at the exact theme pace) */}
+      <div
+        className={`fixed inset-0 pointer-events-none z-0 overflow-hidden transition-opacity ${
+          darkMode ? 'opacity-45' : 'opacity-0'
+        }`}
+        aria-hidden="true"
+      >
+        <div className="absolute -top-32 end-0 w-[520px] h-[520px] bg-[#663AF3]/10 rounded-full blur-[140px]" />
+        <div className="absolute top-[25%] start-0 w-[440px] h-[440px] bg-[#39A7FF]/8 rounded-full blur-[130px]" />
+      </div>
 
       {/* 1. Navigation Sidebar (Desktop permanent + Mobile slide-over drawer) */}
       <Sidebar
@@ -565,6 +718,13 @@ export default function App() {
           {activeTab === 'marketplace' && (
             <MarketplaceView
               items={marketItems}
+              user={user}
+              marketConfig={marketConfig}
+              onUpdateMarketConfig={setMarketConfig}
+              transactions={marketTransactions}
+              onCreateTransaction={handleCreateMarketTransaction}
+              onConfirmTransaction={handleConfirmMarketTransaction}
+              onCancelTransaction={handleCancelMarketTransaction}
               onOpenNewModal={() => setIsNewMarketModalOpen(true)}
               onOpenNeedRequestTab={() => navigateToTab('need_requests')}
               searchQuery={searchQuery}
@@ -605,8 +765,11 @@ export default function App() {
           {activeTab === 'need_requests' && (
             <NeedRequestsView
               requests={needRequests}
+              responses={needResponses}
+              user={user}
               onOpenNewNeedModal={() => setIsNewNeedModalOpen(true)}
               onRespondToNeed={handleRespondToNeed}
+              onToggleNeedStatus={handleToggleNeedStatus}
               onBack={handleGoBack}
             />
           )}
@@ -630,6 +793,8 @@ export default function App() {
               onUpdateCourseProgress={handleUpdateCourseProgress}
               onDeleteCourse={handleDeleteCourse}
               onOpenGolestanModal={() => setIsGolestanModalOpen(true)}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
               onBack={handleGoBack}
             />
           )}
@@ -641,6 +806,8 @@ export default function App() {
               onDeleteTask={handleDeleteTask}
               onOpenNewTaskModal={openNewTaskModal}
               isExamOnly={false}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
               onBack={handleGoBack}
             />
           )}
@@ -652,6 +819,8 @@ export default function App() {
               onDeleteTask={handleDeleteTask}
               onOpenNewTaskModal={() => openNewTaskModal('exam')}
               isExamOnly={true}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
               onBack={handleGoBack}
             />
           )}

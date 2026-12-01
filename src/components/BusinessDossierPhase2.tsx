@@ -4,7 +4,6 @@ import {
   Target,
   Scale,
   Network,
-  LayoutGrid,
   CreditCard,
   BarChart3,
   CheckCircle2,
@@ -18,7 +17,14 @@ import {
   Compass,
   FileCheck2,
   Info,
+  Activity,
+  Calculator,
+  UserCheck,
+  Receipt,
 } from 'lucide-react';
+import { InteractiveBusinessModelCanvasPhase2 } from './InteractiveBusinessModelCanvasPhase2';
+import { InteractiveStudentBenefitCalculator } from './InteractiveStudentBenefitCalculator';
+import { InteractiveFlowDiagram } from './InteractiveFlowDiagram';
 
 interface FeatureAuditRow {
   module: string;
@@ -91,18 +97,25 @@ const FEATURE_AUDIT_ROWS: FeatureAuditRow[] = [
     academicNote: 'فضای ذخیره‌سازی محدود به حافظه مرورگر کاربر است؛ اشتراک‌گذاری ابری بین دانشجویان در نسخه فعلی فعال نیست.',
   },
   {
-    module: 'بازارچه خوابگاهی، نیازمندی‌های فوری و شبیه‌سازهای پرونده تحلیلی',
+    module: 'مسیر تراکنش بازارچه خوابگاهی، پیش‌فاکتور ساختاریافته و دیوار «کی داره؟»',
     status: 'simulated',
-    statusLabel: 'شبیه‌سازی‌شده / نمایشی (Simulated)',
-    evidenceInCode: 'MarketplaceView.tsx، NeedRequestsView.tsx، initialData.ts و ویجت‌های Interactive*',
-    academicNote: 'داده‌های اولیه نمایشی هستند و فرایند چت بلادرنگ، تایید هویت دانشگاهی و پرداخت وجود ندارد.',
+    statusLabel: 'شبیه‌سازی تعاملی سمت کلاینت (Simulated)',
+    evidenceInCode: 'MarketplaceView.tsx و NeedRequestsView.tsx (ثبت رزرو، پیش‌فاکتور شماره‌دار، کارمزد ۵٪ قابل تنظیم، قفل تماس قبل از ثبت درخواست، ذخیره تراکنش‌ها در localStorage)',
+    academicNote: 'فرایند ثبت و صدور پیش‌فاکتور در مرورگر واقعی است، اما پرداخت شاپرک/زرین‌پال، احراز هویت دانشجویی و تسویه بین کاربران همچنان شبیه‌سازی دانشگاهی است.',
   },
   {
-    module: 'اشتراک پریمیوم (Freemium)، درگاه پرداخت زرین‌پال و همگام‌سازی ابری',
+    module: 'نشان‌شده‌ها، اعتبارسنجی فرم‌ها و وضعیت‌های خالی تمام بخش‌ها',
+    status: 'implemented',
+    statusLabel: 'پیاده‌سازی‌شده (Implemented)',
+    evidenceInCode: 'App.tsx (ty_favs_v6)، FavoritesView.tsx (پشتیبانی از تکالیف مهم)، validation.ts (تاریخ شمسی، تلگرام، قیمت مثبت و هشدارهای غیرمسدودکننده)',
+    academicNote: 'تمامی هشدارهای مسدودکننده مرورگر (alert/confirm) با پنل‌های تایید و خطای درون‌برنامه‌ای فارسی جایگزین شده‌اند.',
+  },
+  {
+    module: 'اشتراک پریمیوم (Freemium Pro)، درگاه پرداخت ریالی و همگام‌سازی ابری',
     status: 'proposed',
     statusLabel: 'پیشنهادی در مدل کسب‌وکار (Proposed)',
-    evidenceInCode: 'در کد فعلی پیاده‌سازی نشده است (فقدان بک‌اند حساب کاربری و درگاه پرداخت)',
-    academicNote: 'بخش محوری معماری درآمدی پیشنهادی در فاز ۲ گزارش برای پایداری تجاری پروژه.',
+    evidenceInCode: 'در کد فعلی درگاه واقعی و سرور ابری پیاده‌سازی نشده است؛ تحلیل اقتصادی آن در بوم و نمودار جریان نقدینگی مستند شده است.',
+    academicNote: 'جریان درآمدی اصلی ترم‌یار برای پایداری تجاری پس از سنجش تمایل به پرداخت دانشجویان.',
   },
 ];
 
@@ -314,8 +327,8 @@ export const BusinessDossierPhase2: React.FC = () => {
           <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300 leading-6">
             <Info className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-1" />
             <div>
-              <strong className="text-slate-900 dark:text-white">مرزبندی دامنه تحلیل در فاز دوم:</strong>{' '}
-              اگرچه در فاز اول و در رابط کاربری کنونی یک ماژول نمایشی برای «بازارچه خوابگاهی» نیز طراحی شده است، در فاز دوم مدل اصلی کسب‌وکار <strong>ترم‌یار (TermYar)</strong> به‌عنوان یک <strong>پلتفرم یکپارچه مدیریت ترم و بهره‌وری تحصیلی دانشجویی با مدل درآمدی فریمیوم (Freemium)</strong> تحلیل می‌شود تا انسجام دقیق میان محصول واقعی، ارزش پیشنهادی و معماری درآمدی حفظ گردد.
+              <strong className="text-slate-900 dark:text-white">هم‌سازی راهبردی میان فاز اول و فاز دوم:</strong>{' '}
+              مدل اصلی کسب‌وکار <strong>ترم‌یار (TermYar)</strong> به‌عنوان یک <strong>پلتفرم یکپارچه مدیریت ترم و بهره‌وری تحصیلی با مدل درآمدی فریمیوم (Freemium)</strong> تثبیت شده است. هم‌زمان، ماژول <strong>«بازارچه خوابگاهی و دیوار نیازمندی‌ها»</strong> که در فاز اول معرفی شده بود، به‌عنوان یک <strong>امکان مکمل درون‌دانشگاهی (Complementary Campus Service)</strong> در کد حفظ و به مسیر صدور پیش‌فاکتور ساختاریافته و کارمزد قابل‌تنظیم شبیه‌سازی‌شده ارتقا یافته است تا میان هر دو فاز انسجام کامل برقرار شود.
             </div>
           </div>
         </div>
@@ -676,119 +689,29 @@ export const BusinessDossierPhase2: React.FC = () => {
               <li><strong>سوابق مستمر تحصیلی و تاریخچه مطالعه:</strong> انباشت ساعات مطالعه، پومودوروها و پیشرفت درسی هر درس در طول ۱۶ هفته ترم.</li>
               <li><strong>پیوند متقابل ماژول‌ها (Cross-Feature Integration):</strong> اتصال مستقیم هر جلسه تایمر، فایل PDF، یادداشت صفحه و تکلیف به نام و کد همان درس.</li>
               <li><strong>داشبورد و تحلیل‌های شخصی‌سازی‌شده:</strong> نمره سلامت ترم به‌صورت پویا از تعامل روزانه تغذیه می‌شود و با خروج از سامانه بی‌معنا می‌گردد.</li>
-              <li><strong>کاهش طبیعی هزینه ماندن:</strong> راحتی مدیریت همه نیازها در یک پنجره واحد باعث می‌شود کاربر بدون قفل‌سازی اجباری، بازگشت داوطلبانه داشته باشد.</li>
+              <li><strong>قفل اطلاعات تماس پیش از ثبت درخواست در بازارچه مکمل:</strong> در ماژول بازارچه خوابگاهی، آیدی تلگرام و شماره تماس فروشنده تا پیش از ثبت رسمی درخواست رزرو و صدور پیش‌فاکتور پنهان می‌ماند تا تبادلات از بستر پلتفرم خارج نشوند.</li>
             </ul>
           </div>
         </div>
       </section>
 
       {/* ========================================================= */}
-      {/* PHASE 2 - SECTION 4: بوم مدل کسب‌وکار فاز ۲ */}
+      {/* PHASE 2 - SECTION 4: بوم تعاملی مدل کسب‌وکار فاز ۲ */}
       {/* ========================================================= */}
       <section id="p2-bmc" className="scroll-mt-28 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5 gap-2">
           <div>
             <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">فاز دوم • بخش ۴</span>
             <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 dark:text-white print:text-black">
-              بوم مدل کسب‌وکار فاز دوم (Business Model Canvas — 9 Components)
+              بوم تعاملی مدل کسب‌وکار فاز دوم (Business Model Canvas — 9 Components)
             </h2>
           </div>
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            منطبق با مدل فریمیوم (Freemium) و زیست‌بوم دانشگاهی ایران
+            منطبق با مدل اصلی فریمیوم و سرویس مکمل بازارچه خوابگاهی
           </span>
         </div>
 
-        {/* 9-Block BMC Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
-            <div className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">۱. بخش‌های مشتریان (Customer Segments)</div>
-            <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc list-inside leading-6">
-              <li>دانشجویان کارشناسی (به‌ویژه ترم‌های ۱ تا ۶ نیازمند نظم درسی).</li>
-              <li>دانشجویان تحصیلات تکمیلی (ارشد و دکتری) با تمرکز بر مطالعه عمیق و آرشیو مقالات/جزوات.</li>
-              <li>نمایندگان کلاس و انجمن‌های علمی (به‌عنوان مروجین اولیه برنامه مشترک کلاس).</li>
-            </ul>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/30 space-y-2">
-            <div className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">۲. ارزش‌های پیشنهادی (Value Propositions)</div>
-            <ul className="text-xs text-slate-700 dark:text-slate-200 space-y-1.5 list-disc list-inside leading-6">
-              <li>تبدیل آنی گزارش ۸۸ گلستان به برنامه هفتگی مرتب و قابل دانلود (PNG / <code>.ics</code>).</li>
-              <li>یکپارچه‌سازی برنامه‌ریزی تکالیف، تایمر پومودورو، بانک جزوات PDF و نمره سلامت ترم.</li>
-              <li>بومی‌سازی کامل فارسی (RTL)، تقویم شمسی و دسترسی رایگان پایه بدون نیاز به کارت ارزی.</li>
-            </ul>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
-            <div className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">۳. کانال‌ها (Channels)</div>
-            <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc list-inside leading-6">
-              <li>وب‌اپلیکیشن واکنش‌گرا و صفحه معرفی مستقیم (<code>term-yar-project.vercel.app</code>).</li>
-              <li>اشتراک‌گذاری ویروسی خروجی تصویر تمیز برنامه هفتگی در استوری و گروه‌های کلاسی تلگرام/ایتا.</li>
-              <li>معرفی از طریق انجمن‌های علمی دانشجویی و کانال‌های ورودی‌های جدید دانشگاه یزد.</li>
-            </ul>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
-            <div className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">۴. ارتباط با مشتریان (Customer Relationships)</div>
-            <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc list-inside leading-6">
-              <li>سلف‌سرویس کامل و ورود بدون اصطکاک (بدون نیاز به ثبت‌نام اجباری در پلن پایه).</li>
-              <li>بازخورد مستمر درون‌برنامه‌ای از طریق داشبورد، نمودار مطالعه و شاخص سلامت ترم.</li>
-              <li>پشتیبانی و جمع‌آوری بازخورد در بازه‌های حذف‌واضافه و امتحانات (پیشنهادی در فاز رشد).</li>
-            </ul>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-500/30 space-y-2">
-            <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">۵. جریان‌های درآمدی (Revenue Streams)</div>
-            <ul className="text-xs text-slate-700 dark:text-slate-200 space-y-1.5 list-disc list-inside leading-6">
-              <li><strong>مدل اصلی:</strong> اشتراک فریمیوم پیشنهادی (پاس ترمی/فصلی، ماهانه و سالانه) برای امکانات ابری و تحلیلی پیشرفته.</li>
-              <li><strong>وضعیت فعلی:</strong> بدون جریان درآمدی فعال در کد کنونی (نیازمند پیاده‌سازی درگاه و اعتبارسنجی تمایل به پرداخت).</li>
-              <li><em>توسعه اختیاری آینده:</em> ابزارهای سازمانی/تیمی برای انجمن‌های علمی و گروه‌های درسی.</li>
-            </ul>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
-            <div className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">۶. منابع کلیدی (Key Resources)</div>
-            <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc list-inside leading-6">
-              <li>سورس‌کد و موتور تجزیه PDF/OCR بومی گزارش ۸۸ گلستان و محاسبه‌گر سلامت ترم.</li>
-              <li>رابط کاربری و تجربه کاربری فارسی (UI/UX) و مخزن کد متن‌باز/مستند دانشگاهی.</li>
-              <li>در فاز تجاری: زیرساخت پایگاه‌داده ابری، فضای ذخیره‌سازی امن اسناد و درگاه پرداخت ریالی.</li>
-            </ul>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
-            <div className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">۷. فعالیت‌های کلیدی (Key Activities)</div>
-            <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc list-inside leading-6">
-              <li>توسعه و به‌روزرسانی پارسرها برای سازگاری با قالب‌های جدید گزارش‌های گلستان و سما.</li>
-              <li>بهبود دقت OCR فارسی، تجربه موبایل و پایداری ذخیره‌سازی آفلاین/ابری.</li>
-              <li>انجام پژوهش قیمت‌گذاری و تست میدانی با دانشجویان در ابتدای هر نیم‌سال.</li>
-            </ul>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
-            <div className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">۸. شرکای کلیدی (Key Partnerships)</div>
-            <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc list-inside leading-6">
-              <li>انجمن‌های علمی دانشجویی و شوراهای صنفی جهت معرفی ارگانیک در شروع ترم.</li>
-              <li>ارائه‌دهندگان زیرساخت میزبانی ابری و ذخیره‌سازی شیء (Object Storage) و ارائه‌دهندگان درگاه پرداخت ریالی (در فاز تجاری).</li>
-              <li>اکوسیستم‌های تقویم استاندارد (همکاری فنی از طریق استاندارد <code>.ics</code> با Google Calendar).</li>
-            </ul>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
-            <div className="text-xs font-extrabold text-rose-700 dark:text-rose-400">۹. ساختار هزینه‌ها (Cost Structure)</div>
-            <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc list-inside leading-6">
-              <li><strong>فاز MVP فعلی (Cost-Driven):</strong> هزینه زیرساخت نزدیک به صفر به لطف میزبانی استاتیک و پردازش سمت کلاینت (<code>IndexedDB</code>).</li>
-              <li><strong>فاز تجاری پیشنهادی:</strong> هزینه نگهداری و توسعه نرم‌افزار، سرور/پایگاه‌داده ابری همگام‌سازی، فضای ذخیره PDF کاربران پریمیوم، کارمزد درگاه پرداخت و پیامک یادآور.</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Cross-component linkage note */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 leading-7">
-          <div className="font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
-            <LayoutGrid className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-            <span>پیوند سیستمی میان اجزای بوم (Coherence Analysis)</span>
-          </div>
-          معماری فریمیوم ترم‌یار به‌طور مستقیم به ساختار هزینه (<strong>Cost Structure</strong>) متصل است: از آنجا که بخش‌های مشتریان (<strong>CS</strong>) یعنی دانشجویان، حساسیت قیمتی بالایی دارند، ارائه ارزش پیشنهادی پایه (<strong>VP</strong>) بر بستر پردازش سمت کلاینت باعث می‌شود نرخ تبدیل محدود در ماه‌های اول فشار هزینه‌ای به سرور وارد نکند و درآمد حاصل از کاربران پریمیوم (<strong>RS</strong>) دقیقاً هزینه زیرساخت ابری همگام‌سازی و فضای ذخیره‌سازی همان کاربران را پوشش دهد.
-        </div>
+        <InteractiveBusinessModelCanvasPhase2 />
       </section>
 
       {/* ========================================================= */}
@@ -890,18 +813,178 @@ export const BusinessDossierPhase2: React.FC = () => {
             <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc list-inside leading-6">
               <li><strong>تست Van Westendorp:</strong> پرسش ۴ سطح قیمتی (بسیار ارزان، ارزان، گران، بسیار گران) در نظرسنجی دانشجویان دانشگاه یزد برای یافتن بازه پذیرفتنی ترمی.</li>
               <li><strong>آزمون Gabor-Granger و تست دکمه فیک (Fake Door Test):</strong> سنجش نرخ کلیک واقعی روی ارتقا به همگام‌سازی ابری پیش از سرمایه‌گذاری زیرساختی.</li>
+              <li><strong>جریان مکمل بازارچه خوابگاهی (شبیه‌سازی):</strong> در کنار اشتراک Pro، ماژول بازارچه با نرخ کارمزد قابل‌تنظیم (پیش‌فرض ۵٪ از مبلغ پایه معامله و معافیت ودیعه امانی) به‌صورت شبیه‌سازی دانشگاهی در سامانه پیاده‌سازی شده است.</li>
             </ul>
           </div>
         </div>
       </section>
 
       {/* ========================================================= */}
-      {/* PHASE 2 - SECTION 6: تحلیل رقبا و ماتریس مقایسه */}
+      {/* PHASE 2 - SECTION 6: سناریوهای تکمیلی فاز ۲ و پیوند با فاز ۱ */}
+      {/* ========================================================= */}
+      <section id="p2-scenarios" className="scroll-mt-28 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5 gap-2">
+          <div>
+            <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">فاز دوم • بخش ۶</span>
+            <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 dark:text-white print:text-black">
+              سناریوهای عملیاتی تکمیلی فاز دوم (ادامه مسیر کاربران فاز اول)
+            </h2>
+          </div>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            گسترش سناریوهای سارا و علی با ۷ جزء ساختاری کامل
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Scenario A: Sara — Freemium Continuation */}
+          <article className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/70 border border-indigo-200 dark:border-indigo-500/30 shadow-sm space-y-4">
+            <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <span className="p-2 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">
+                  <UserCheck className="w-4 h-4" />
+                </span>
+                <div>
+                  <h3 className="font-black text-sm sm:text-base text-slate-900 dark:text-white">
+                    سناریوی الف: ادامه مسیر سارا — از پلن رایگان به تصمیم ارتقای فریمیوم
+                  </h3>
+                  <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold">
+                    تداوم سناریوی ۱ فاز نخست (هسته اصلی مدیریت ترم)
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300 leading-6">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <strong className="text-slate-900 dark:text-white">۱. وضعیت اولیه (Initial State):</strong>{' '}
+                سارا (دانشجوی مهندسی کامپیوتر یزد) در هفته نخست ترم با آپلود فایل PDF گزارش ۸۸، جدول هفتگی خود را در ترمیار ساخته و تا هفته ششم به کمک تایمر پومودورو و آرشیو جزوات PDF، نمره سلامت ترم خود را به ۷۸ رسانده است.
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <strong className="text-slate-900 dark:text-white">۲. مسئله کاربر (User Problem):</strong>{' '}
+                در آستانه هفته امتحانات میان‌ترم، سارا در کتابخانه با گوشی و در خوابگاه با لپ‌تاپ مطالعه می‌کند؛ او نگران است با ذخیره محلی فعلی مرورگر، یادداشت‌های صفحه‌به‌صفحه جزوه و ساعات مطالعه‌اش بین دو دستگاه همگام نباشد یا در بازه امتحانات یک ددلاین مهم را فراموش کند.
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <strong className="text-slate-900 dark:text-white">۳. تعامل کاربر با سامانه (Platform Interaction):</strong>{' '}
+                سارا خروجی تقویم <code>.ics</code> امتحانات خود را دانلود می‌کند، جزوات را در Vault مرور می‌کند و از بخش «برنامه و درآمد / ارتقا» پلن‌های پاس ترمی Pro و ماشین‌حساب صرفه‌جویی زمانی را بررسی می‌نماید.
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <strong className="text-slate-900 dark:text-white">۴. پاسخ پلتفرم (Platform Response):</strong>{' '}
+                ترمیار هیچ یک از امکانات روزانه فعلی (پومودورو، خروجی PNG/.ics یا جزوه فعلی) را قفل نمی‌کند و به‌صورت شفاف تنها ارزش افزوده‌های ابری پیشنهادی (همگام‌سازی موبایل و لپ‌تاپ، آرشیو چندترمی و یادآور خودکار پیامکی) را در ازای پاس ترمی نمایش می‌دهد.
+              </div>
+              <div className="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/30">
+                <strong className="text-indigo-900 dark:text-indigo-200">۵. پیوند با مدل کسب‌وکار (Business Model Link):</strong>{' '}
+                این مسیر مصداق دقیق «قیف تبدیل اخلاقی فریمیوم» در بلوک‌های Value Proposition، Customer Relationships و Revenue Streams است؛ ارزش مصرفی رایگان اعتماد می‌سازد و ارزش مبادله‌ای بر پایه نیاز به تداوم ابری شکل می‌گیرد.
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <strong className="text-slate-900 dark:text-white">۶. نتیجه نهایی (Final Outcome):</strong>{' '}
+                در نسخه فعلی، سارا تمام داده‌هایش را با خروجی پشتیبان JSON و فایل <code>.ics</code> حفظ می‌کند و به‌عنوان کاندیدای اصلی خرید «پاس ترمی Pro» در فاز راه‌اندازی زیرساخت ابری ثبت می‌شود.
+              </div>
+              <div className="p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40">
+                <strong className="text-emerald-800 dark:text-emerald-300">۷. ارزش خلق‌شده برای کاربر (Value Created):</strong>{' '}
+                حفظ کامل تسلط بر برنامه ترم بدون پرداخت اجباری در روز اول و دریافت مسیر روشن برای همگام‌سازی امن در آستانه امتحانات.
+              </div>
+            </div>
+          </article>
+
+          {/* Scenario B: Ali — Complementary Marketplace Continuation */}
+          <article className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/70 border border-amber-200 dark:border-amber-500/30 shadow-sm space-y-4">
+            <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <span className="p-2 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
+                  <Receipt className="w-4 h-4" />
+                </span>
+                <div>
+                  <h3 className="font-black text-sm sm:text-base text-slate-900 dark:text-white">
+                    سناریوی ب: ادامه مسیر علی — تکمیل رزرو و صدور پیش‌فاکتور در بازارچه
+                  </h3>
+                  <span className="text-[11px] text-amber-700 dark:text-amber-400 font-semibold">
+                    تداوم سناریوی ۲ فاز نخست (سرویس مکمل بازارچه خوابگاهی)
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300 leading-6">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <strong className="text-slate-900 dark:text-white">۱. وضعیت اولیه (Initial State):</strong>{' '}
+                علی (دانشجوی خوابگاهی) در شب پیش از امتحان ریاضی ۲ و فیزیک به ماشین حساب مهندسی کاسیو FX-991EX برای ۳ روز نیاز دارد؛ خرید نو حدود ۹۵۰ هزار تومان هزینه دارد و بودجه دانشجویی او محدود است.
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <strong className="text-slate-900 dark:text-white">۲. مسئله کاربر (User Problem):</strong>{' '}
+                در گذشته اگر آگهی‌ها مستقیماً شماره تماس یا آیدی تلگرام را نمایش می‌دادند، کاربران پلتفرم را دور می‌زدند و هیچ سابقه مشخصی از مبلغ کرایه، ودیعه و زمان بازگرداندن کالا ثبت نمی‌شد.
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <strong className="text-slate-900 dark:text-white">۳. تعامل کاربر با سامانه (Platform Interaction):</strong>{' '}
+                علی وارد تب «بازارچه خوابگاهی» می‌شود، مدت اجاره ۳ روزه را انتخاب می‌کند، نام، خوابگاه و آیدی تلگرام معتبر خود را وارد کرده و دکمه «ثبت درخواست در پلتفرم و صدور پیش‌فاکتور» را می‌زند.
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <strong className="text-slate-900 dark:text-white">۴. پاسخ پلتفرم (Platform Response):</strong>{' '}
+                سامانه با اعمال نرخ کارمزد ۵٪ روی مبلغ پایه (۱۰۵ هزار تومان پایه، ۵٬۲۵۰ تومان کارمزد از سهم فروشنده، ۳۰۰ هزار تومان ودیعه امانی بدون کارمزد)، پیش‌فاکتور شماره‌دار <code>TY-INV-1405-...</code> را با برچسب شفاف «شبیه‌سازی دانشگاهی» صادر کرده، وضعیت آگهی را به «رزروشده» تغییر می‌دهد و تازه در این مرحله آیدی و تماس فروشنده را برای هماهنگی تحویل در لابی آزاد می‌کند.
+              </div>
+              <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-500/30">
+                <strong className="text-amber-900 dark:text-amber-200">۵. پیوند با مدل کسب‌وکار (Business Model Link):</strong>{' '}
+                اجرای واقعی بلوک‌های «جلوگیری از دور زدن پلتفرم (واسطه ارزش‌آفرین)» و «جریان درآمدی مکمل کارمزد درصدی» در کنار جریان اصلی فریمیوم.
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <strong className="text-slate-900 dark:text-white">۶. نتیجه نهایی (Final Outcome):</strong>{' '}
+                پیش‌فاکتور در «سوابق رزرو و پیش‌فاکتورهای من» ذخیره می‌شود؛ علی با کلیک روی تایید نهایی شبیه‌سازی‌شده، کالا را در وضعیت «اجاره داده‌شده» می‌بیند و تحویل را در لابی خوابگاه انجام می‌دهد.
+              </div>
+              <div className="p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40">
+                <strong className="text-emerald-800 dark:text-emerald-300">۷. ارزش خلق‌شده برای کاربر (Value Created):</strong>{' '}
+                پرهیز از خرید کالای گران برای مصرف ۳ روزه، شفافیت کامل ودیعه و کرایه روی پیش‌فاکتور، و کاهش ریسک اختلاف مالی بین دو دانشجو.
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      {/* ========================================================= */}
+      {/* PHASE 2 - SECTION 7: ماشین‌حساب صرفه‌جویی و ارزش اقتصادی دانشجو */}
+      {/* ========================================================= */}
+      <section id="p2-calculator" className="scroll-mt-28 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5 gap-2">
+          <div>
+            <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">فاز دوم • بخش ۷</span>
+            <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 dark:text-white print:text-black flex items-center gap-2">
+              <Calculator className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <span>ماشین‌حساب ارزش اقتصادی و صرفه‌جویی دانشجو</span>
+            </h2>
+          </div>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            تبدیل ملموس ارزش مصرفی به شاخص زمان و معادل اقتصادی
+          </span>
+        </div>
+
+        <InteractiveStudentBenefitCalculator />
+      </section>
+
+      {/* ========================================================= */}
+      {/* PHASE 2 - SECTION 8: نمودار تعاملی جریان داده و نقدینگی */}
+      {/* ========================================================= */}
+      <section id="p2-flow-diagram" className="scroll-mt-28 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5 gap-2">
+          <div>
+            <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">فاز دوم • بخش ۸</span>
+            <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 dark:text-white print:text-black flex items-center gap-2">
+              <Activity className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <span>نمودار تعاملی جریان داده (Data Flow) و جریان نقدینگی (Cash Flow)</span>
+            </h2>
+          </div>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            تفکیک دقیق پردازش کلاینت، شبیه‌سازی دانشگاهی و لایه تجاری آتی
+          </span>
+        </div>
+
+        <InteractiveFlowDiagram />
+      </section>
+
+      {/* ========================================================= */}
+      {/* PHASE 2 - SECTION 9: تحلیل رقبا و ماتریس مقایسه */}
       {/* ========================================================= */}
       <section id="p2-competitors" className="scroll-mt-28 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5 gap-2">
           <div>
-            <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">فاز دوم • بخش ۶</span>
+            <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">فاز دوم • بخش ۹</span>
             <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 dark:text-white print:text-black">
               تحلیل رقبا، ماتریس مقایسه و جایگاه‌یابی رقابتی
             </h2>

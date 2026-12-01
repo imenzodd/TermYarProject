@@ -61,6 +61,7 @@ export const UploadResourceModal: React.FC<UploadResourceModalProps> = ({
   const [queue, setQueue] = useState<PendingUploadItem[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [uploadErrors, setUploadErrors] = useState<string[]>([]);
 
   // Common default folder presets
   const folderPresets = [
@@ -82,13 +83,14 @@ export const UploadResourceModal: React.FC<UploadResourceModalProps> = ({
 
   const handleFilesSelected = (files: FileList | File[]) => {
     const newItems: PendingUploadItem[] = [];
+    const nextErrors: string[] = [];
 
     Array.from(files).forEach((file) => {
       const ext = '.' + (file.name.split('.').pop() || '').toLowerCase();
 
       // Size Validation
       if (file.size > MAX_FILE_SIZE_BYTES) {
-        alert(
+        nextErrors.push(
           isFa
             ? `فایل ${file.name} از حداکثر حجم مجاز (۲۵ مگابایت) بزرگ‌تر است.`
             : `File ${file.name} exceeds the 25 MB maximum size limit.`
@@ -98,7 +100,7 @@ export const UploadResourceModal: React.FC<UploadResourceModalProps> = ({
 
       // Extension Validation
       if (!ALLOWED_EXTENSIONS.includes(ext)) {
-        alert(
+        nextErrors.push(
           isFa
             ? `فرمت فایل ${file.name} پشتیبانی نمی‌شود. فقط فرمت‌های PDF, DOCX, PPTX, XLSX, PNG, JPG مجاز هستند.`
             : `File format ${ext} is not supported. Allowed formats: PDF, DOCX, PPTX, XLSX, PNG, JPG.`
@@ -124,6 +126,7 @@ export const UploadResourceModal: React.FC<UploadResourceModalProps> = ({
       });
     });
 
+    setUploadErrors(nextErrors);
     if (newItems.length > 0) {
       setQueue((prev) => [...prev, ...newItems]);
     }
@@ -256,6 +259,17 @@ export const UploadResourceModal: React.FC<UploadResourceModalProps> = ({
 
         {/* Content Body */}
         <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-4 sm:space-y-6">
+          {uploadErrors.length > 0 && (
+            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-200 text-xs space-y-1">
+              {uploadErrors.map((err, idx) => (
+                <div key={idx} className="flex items-center gap-1.5">
+                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                  <span>{err}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
           {/* Dropzone */}
           <div
             onDragOver={(e) => {

@@ -27,8 +27,6 @@ import {
   X,
   Compass,
   ArrowRight,
-  Sun,
-  Moon,
   Network,
   LayoutGrid,
   CreditCard,
@@ -40,6 +38,7 @@ import { InteractiveSemesterHealthSimulator } from './InteractiveSemesterHealthS
 import { InteractiveCustomerJourney } from './InteractiveCustomerJourney';
 import { InteractiveMarketEconomics } from './InteractiveMarketEconomics';
 import { BusinessDossierPhase2 } from './BusinessDossierPhase2';
+import { ThemeToggleButton } from './ThemeToggleButton';
 import { toPersianDigits } from '../utils/persian';
 
 interface BusinessDossierViewProps {
@@ -98,6 +97,9 @@ export const BusinessDossierView: React.FC<BusinessDossierViewProps> = ({
         'p2-intermediation',
         'p2-bmc',
         'p2-revenue',
+        'p2-scenarios',
+        'p2-calculator',
+        'p2-flow-diagram',
         'p2-competitors',
       ];
 
@@ -164,16 +166,19 @@ export const BusinessDossierView: React.FC<BusinessDossierViewProps> = ({
     { id: 'p2-use-exchange', label: 'فاز ۲ (۲): ارزش مصرفی و مبادله‌ای', short: 'مصرفی/مبادله‌ای', icon: Scale },
     { id: 'p2-intermediation', label: 'فاز ۲ (۳): واسطه‌گری دیجیتال', short: 'واسطه‌گری', icon: Network },
     { id: 'p2-bmc', label: 'فاز ۲ (۴): بوم مدل کسب‌وکار', short: 'بوم فاز ۲', icon: LayoutGrid },
-    { id: 'p2-revenue', label: 'فاز ۲ (۵): معماری فریمیوم', short: 'فریمیوم', icon: CreditCard },
-    { id: 'p2-competitors', label: 'فاز ۲ (۶): تحلیل رقبا', short: 'تحلیل رقبا', icon: BarChart3 },
+    { id: 'p2-revenue', label: 'فاز ۲ (۵): فریمیوم و درآمد', short: 'فریمیوم', icon: CreditCard },
+    { id: 'p2-scenarios', label: 'فاز ۲ (۶): سناریوهای تکمیلی', short: 'سناریو فاز ۲', icon: Activity },
+    { id: 'p2-calculator', label: 'فاز ۲ (۷): ماشین‌حساب صرفه‌جویی', short: 'محاسبه‌گر', icon: TrendingUp },
+    { id: 'p2-flow-diagram', label: 'فاز ۲ (۸): جریان داده و نقدینگی', short: 'جریان داده/پول', icon: Network },
+    { id: 'p2-competitors', label: 'فاز ۲ (۹): تحلیل رقبا', short: 'تحلیل رقبا', icon: BarChart3 },
   ];
 
   const currentSectionObj = navItems.find((n) => n.id === activeSection) || navItems[0];
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#070B14] text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-600 selection:text-white print:bg-white print:text-black antialiased relative overflow-x-hidden transition-colors duration-200">
-      {/* Background Decorative Ambient Gradients (Dark mode only for clean white light canvas) */}
-      <div className="hidden dark:block fixed inset-0 pointer-events-none overflow-hidden print:hidden">
+      {/* Background Decorative Ambient Gradients (cross-fades smoothly on theme switch) */}
+      <div className="opacity-0 dark:opacity-100 fixed inset-0 pointer-events-none overflow-hidden print:hidden transition-opacity">
         <div className="absolute top-0 right-1/4 w-[280px] sm:w-[600px] h-[280px] sm:h-[500px] bg-indigo-600/10 rounded-full blur-[100px] sm:blur-[140px]" />
         <div className="absolute top-1/3 left-4 sm:left-10 w-[240px] sm:w-[500px] h-[240px] sm:h-[400px] bg-purple-600/10 rounded-full blur-[90px] sm:blur-[130px]" />
         <div className="absolute bottom-1/4 right-4 sm:right-10 w-[260px] sm:w-[550px] h-[260px] sm:h-[450px] bg-cyan-600/10 rounded-full blur-[100px] sm:blur-[150px]" />
@@ -215,23 +220,12 @@ export const BusinessDossierView: React.FC<BusinessDossierViewProps> = ({
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Theme Switcher Button */}
             {onToggleDarkMode && (
-              <button
-                onClick={onToggleDarkMode}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700/60 transition-all cursor-pointer"
-                title={darkMode ? 'تغییر به تم روشن (سفید)' : 'تغییر به تم تیره (شیشه‌ای)'}
-              >
-                {darkMode ? (
-                  <>
-                    <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                    <span className="hidden sm:inline text-[11px]">تم روشن</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                    <span className="hidden sm:inline text-[11px]">تم تیره</span>
-                  </>
-                )}
-              </button>
+              <ThemeToggleButton
+                darkMode={darkMode}
+                onToggle={onToggleDarkMode}
+                lang="fa"
+                variant="dossier"
+              />
             )}
 
             {/* Primary Action: Switch to modern interactive TermYar cockpit */}
@@ -1047,8 +1041,11 @@ export const BusinessDossierView: React.FC<BusinessDossierViewProps> = ({
                   <ol className="list-decimal list-inside space-y-1.5 text-xs text-slate-700 dark:text-slate-300 pr-2">
                     <li><strong>صرفه‌جویی آنی در خرید کتاب فیزیکی:</strong> پرداخت ۱۵۰ هزار تومان برای کتابی که قیمت بازار آزاد آن ۶۰۰ هزار تومان است (خلق سود نقدی مستقیم).</li>
                     <li><strong>جزوات طلایی شب امتحان و نمونه‌سوالات حل‌شده:</strong> پرداخت مبالغ خرد (مثلاً ۲۰ الی ۵۰ هزار تومان) جهت دانلود جزوه دست‌نویس رتبه یک دانشگاه برای شب امتحان.</li>
-                    <li><strong>کارمزد پرداخت امن در بازارچه خوابگاهی:</strong> کارمزد ۱ الی ۲ درصدی برای حفظ پول در حساب واسط تا زمان تحویل فیزیکی کالا.</li>
+                    <li><strong>کارمزد پرداخت امن در بازارچه خوابگاهی:</strong> کارمزد شفاف برای حفظ شفافیت و پیش‌فاکتور تا زمان تحویل فیزیکی کالا.</li>
                   </ol>
+                  <div className="p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/30 text-[11px] sm:text-xs text-indigo-950 dark:text-indigo-200 leading-relaxed">
+                    <strong>یادداشت هم‌راستاسازی با فاز ۲:</strong> تحلیل بالا مربوط به فاز ۱ و نقد فروش «تایمر یا تقویم خام» است. در فاز دوم، مدل نهایی به <strong>فریمیوم (رایگان بودن کامل مدیریت ترم + اشتراک پیشنهادی پلاس برای همگام‌سازی ابری چنددستگاهی و آرشیو چندترمی)</strong> همراه با <strong>بازارچه خوابگاهی به عنوان جریان مکمل</strong> تثبیت شد.
+                  </div>
                 </div>
               )}
             </div>

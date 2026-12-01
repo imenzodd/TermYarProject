@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { BookOpen, Plus, Trash2, Edit3, Award, Clock, MapPin, X, Sparkles, FileSpreadsheet } from 'lucide-react';
+import { BookOpen, Plus, Trash2, Award, X, Sparkles, Heart, AlertCircle } from 'lucide-react';
 import { Course } from '../types';
 import { toPersianDigits } from '../utils/persian';
+import { validatePositiveNumber, validateRequiredText } from '../utils/validation';
 import { BackButton } from './BackButton';
 
 interface CoursesViewProps {
@@ -10,6 +11,8 @@ interface CoursesViewProps {
   onUpdateCourseProgress: (courseId: string, progress: number) => void;
   onDeleteCourse: (courseId: string) => void;
   onOpenGolestanModal?: () => void;
+  favoriteIds?: string[];
+  onToggleFavorite?: (id: string) => void;
   onBack?: () => void;
 }
 
@@ -19,6 +22,8 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
   onUpdateCourseProgress,
   onDeleteCourse,
   onOpenGolestanModal,
+  favoriteIds = [],
+  onToggleFavorite,
   onBack,
 }) => {
   const [showAddModal, setShowAddModal] = useState(false);
@@ -27,6 +32,8 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
   const [units, setUnits] = useState(3);
   const [color, setColor] = useState('#4f46e5');
   const [currentGrade, setCurrentGrade] = useState(17);
+  const [formErrors, setFormErrors] = useState<string[]>([]);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const totalUnits = courses.reduce((acc, c) => acc + c.units, 0);
   const avgProgress = courses.length
@@ -35,7 +42,24 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    const errors: string[] = [];
+
+    const nameErr = validateRequiredText(name, 'نام درس', 2);
+    if (nameErr) errors.push(nameErr);
+
+    const unitsErr = validatePositiveNumber(Number(units), 'تعداد واحد', 1, 6);
+    if (unitsErr) errors.push(unitsErr);
+
+    const gradeNum = Number(currentGrade);
+    if (Number.isNaN(gradeNum) || gradeNum < 0 || gradeNum > 20) {
+      errors.push('هدف نمره باید عددی بین ۰ تا ۲۰ باشد.');
+    }
+
+    if (errors.length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+
     const newCourse: Course = {
       id: `c_${Date.now()}`,
       name: name.trim(),
@@ -45,12 +69,13 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
       units: Number(units),
       color,
       progress: 0,
-      currentGrade: Number(currentGrade),
+      currentGrade: gradeNum,
       schedule: [],
     };
     onAddCourse(newCourse);
     setName('');
     setProfessor('');
+    setFormErrors([]);
     setShowAddModal(false);
   };
 
@@ -167,17 +192,54 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                 </div>
               </div>
 
-              <button
-                onClick={() => {
-                  if (confirm(`آیا از حذف درس ${course.name} اطمینان دارید؟`)) {
-                    onDeleteCourse(course.id);
-                  }
-                }}
-                className="p-1.5 text-[#707B96] hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition-colors"
-                title="حذف درس"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                {onToggleFavorite && (
+                  <button
+                    type="button"
+                    onClick={() => onToggleFavorite(course.id)}
+                    title={favoriteIds.includes(course.id) ? 'حذف از نشان‌شده‌ها' : 'افزودن به نشان‌شده‌ها'}
+                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                      favoriteIds.includes(course.id)
+                        ? 'text-rose-500 bg-rose-500/10'
+                        : 'text-[#707B96] hover:text-rose-400 hover:bg-white/[0.06]'
+                    }`}
+                  >
+                    <Heart className={`w-4 h-4 ${favoriteIds.includes(course.id) ? 'fill-current' : ''}`} />
+                  </button>
+                )}
+
+                {confirmDeleteId === course.id ? (
+                  <div className="flex items-center gap-1 bg-rose-500/15 border border-rose-500/30 px-2 py-1 rounded-lg text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onDeleteCourse(course.id);
+                        setConfirmDeleteId(null);
+                      }}
+                      className="font-bold text-rose-400 hover:underline cursor-pointer"
+                    >
+                      حذف قطعی
+                    </button>
+                    <span className="text-[#707B96]">/</span>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="text-[#A6AEC3] hover:text-white cursor-pointer"
+                    >
+                      لغو
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteId(course.id)}
+                    className="p-1.5 text-[#707B96] hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition-colors cursor-pointer"
+                    title="حذف درس"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Progress Slider */}
@@ -233,14 +295,13 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
               </button>
             </div>
 
-            <form onSubmit={handleAdd} className="space-y-3.5 text-xs">
+            <form onSubmit={handleAdd} noValidate className="space-y-3.5 text-xs">
               <div>
                 <label className="block font-bold text-[#A6AEC3] mb-1.5">
-                  نام درس:
+                  نام درس *
                 </label>
                 <input
                   type="text"
-                  required
                   placeholder="مثلاً: ریاضی مهندسی"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -281,12 +342,13 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
 
                 <div>
                   <label className="block font-bold text-[#A6AEC3] mb-1.5">
-                    هدف نمره:
+                    هدف نمره (۰ تا ۲۰):
                   </label>
                   <input
                     type="number"
-                    min="10"
+                    min="0"
                     max="20"
+                    step="0.5"
                     value={currentGrade}
                     onChange={(e) => setCurrentGrade(Number(e.target.value))}
                     className="w-full p-2.5 rounded-xl bg-[#11182A]/90 border border-white/[0.08] text-[#F1F3FA] focus:border-[#663AF3] focus:ring-1 focus:ring-[#663AF3] outline-none transition-all"
@@ -313,10 +375,24 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                 </div>
               </div>
 
+              {formErrors.length > 0 && (
+                <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 space-y-1">
+                  {formErrors.map((err, idx) => (
+                    <div key={idx} className="flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{err}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/[0.08]">
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(false)}
+                  onClick={() => {
+                    setFormErrors([]);
+                    setShowAddModal(false);
+                  }}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-[#A6AEC3] hover:text-[#F1F3FA] hover:bg-white/[0.06] transition-colors cursor-pointer"
                 >
                   انصراف

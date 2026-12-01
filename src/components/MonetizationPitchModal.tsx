@@ -38,10 +38,10 @@ export const MonetizationPitchModal: React.FC<MonetizationPitchModalProps> = ({
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                تحلیل جامع ایده اجاره و درآمدزایی ترم‌یار
+                نقشه راه درآمدزایی یکپارچه ترم‌یار (فریمیوم + بازارچه مکمل خوابگاهی)
               </h2>
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                بررسی فرصت بازار، اعتبارسنجی مدل درآمدی و استراتژی رشد در خوابگاه‌ها
+                هم‌راستا با گزارش تحلیلی فاز دوم: مدل اصلی اشتراک فریمیوم در کنار خدمات مبادلاتی دانشجویی
               </span>
             </div>
           </div>
@@ -55,13 +55,13 @@ export const MonetizationPitchModal: React.FC<MonetizationPitchModalProps> = ({
         </div>
 
         {/* The Verdict Banner */}
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-indigo-500/10 border border-emerald-500/30 space-y-2">
-          <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-extrabold text-sm">
-            <Flame className="w-4 h-4 text-emerald-600" />
-            <span>پاسخ صریح به شما: این ایده فوق‌العاده است و نجات‌دهنده پروژه شماست!</span>
+        <div className="p-5 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-emerald-500/10 to-cyan-500/10 border border-indigo-500/30 space-y-2">
+          <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-extrabold text-sm">
+            <Flame className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <span>استراتژی هم‌سو: هسته فریمیوم برای مدیریت ترم + بازارچه مکمل درون‌دانشگاهی</span>
           </div>
           <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-            علت اینکه پروژه را به خاطر نبود درآمد متوقف کردید این بود که **هیچ دانشجویی بابت پلنر تحصیلی پول اشتراک نمی‌دهد** چون Google Calendar و دفترچه رایگان است. اما «کرایه فوری ابزار خوابگاهی» یک **درد واقعی، داغ و روزمره با تبادل پول نقد** است!
+            در فاز ۲ تحلیل کسب‌وکار، مشخص شد که <strong>مدیریت برنامه هفتگی، تکالیف، امتحانات و خزانه جزوات باید همیشه در سطح رایگان</strong> باقی بماند تا عادت روزانه دانشجو شکل گیرد. درآمد اصلی از ارتقای اختیاری به <strong>نسخه پیشنهادی پلاس/پریمیوم (همگام‌سازی ابری چنددستگاهی، آرشیو چندترمی و یادآورهای هوشمند)</strong> به دست می‌آید و <strong>بازارچه خوابگاهی</strong> به عنوان جریان مکمل با کارمزد شفاف روی رزرو کالاها عمل می‌کند (در حال حاضر به صورت شبیه‌سازی دانشگاهی بدون پرداخت بانکی واقعی).
           </p>
         </div>
 
@@ -69,102 +69,88 @@ export const MonetizationPitchModal: React.FC<MonetizationPitchModalProps> = ({
         <div className="space-y-3">
           <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
             <Zap className="w-4 h-4 text-indigo-600" />
-            <span>چرا ایده اجاره خوابگاهی (Campus Peer-to-Peer Rental) جواب می‌دهد؟</span>
+            <span>چرا ترکیب فریمیوم و بازارچه خوابگاهی (Hyperlocal Complement) کارآمد است؟</span>
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-1.5">
               <strong className="block text-slate-900 dark:text-white font-bold text-xs">
-                ۱. نیاز فوری با ارزش بالا
+                ۱. پایه رایگان و ماندگاری روزانه (Freemium Hook)
               </strong>
               <p className="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">
-                دانشجو برای یک جلسه امتحان حاضر است ۵۰ هزار تومان بدهد تا ماشین حساب ۲ میلیونی نخرد. دانشجو برای ژوژمان حاضر است تخته رسم را کرایه کند تا ترم بعد در کمد خاک نخورد.
+                واردکردن خودکار برنامه گلستان (گزارش ۸۸) و مدیریت تکالیف به صورت رایگان، دانشجو را هر روز به سامانه برمی‌گرداند و نیاز به همگام‌سازی بین ترم‌ها را ایجاد می‌کند.
               </p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-1.5">
               <strong className="block text-slate-900 dark:text-white font-bold text-xs">
-                ۲. هزینه پست صفر & تحویل ۳ دقیقه‌ای
+                ۲. بازارچه مکمل با تحویل ۳ دقیقه‌ای
               </strong>
               <p className="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">
-                هیچ رقیبی (دیوار، شیپور، دیجی‌کالا) نمی‌تواند با سرعت «تحویل در لابی خوابگاه یا ورودی سلف» رقابت کند. دانشجو کالایش را دم در اتاق تحویل می‌گیرد!
+                دانشجوی حاضر در سامانه، برای ابزارهایی مثل ماشین حساب یا لوازم خوابگاهی هزینه پست نمی‌دهد و با صدور پیش‌فاکتور، کالا را در لابی خوابگاه تحویل می‌گیرد.
               </p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-1.5">
               <strong className="block text-slate-900 dark:text-white font-bold text-xs">
-                ۳. ایجاد درآمد برای دانشجویان
+                ۳. جلوگیری از دور زدن پلتفرم
               </strong>
               <p className="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">
-                دانشجویی که وسایل دارد (قابلمه تفال، اتو، کتری، مانیتور)، از وسایل بیکارش پول توجیبی درمی‌آورد و با شوق آگهی ثبت می‌کند و به دوستانش معرفی می‌کند.
+                اطلاعات تماس مستقیم فروشنده پس از ثبت درخواست رسمی و صدور پیش‌فاکتور درون‌سامانه‌ای نمایش داده می‌شود تا تاریخچه تعامل و ودیعه مستند بماند.
               </p>
             </div>
 
           </div>
         </div>
 
-        {/* 4 Proven Monetization Channels */}
+        {/* Unified Revenue Architecture */}
         <div className="space-y-3">
           <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
             <DollarSign className="w-4 h-4 text-emerald-600" />
-            <span>۴ روش درآمدزایی مستقیم از این سامانه:</span>
+            <span>جریان‌های درآمدی پیشنهادی (مدل اصلی + جریان مکمل):</span>
           </h3>
 
           <div className="space-y-2.5 text-xs">
             
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40">
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/50">
               <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
                 ۱
               </span>
               <div>
                 <strong className="block font-bold text-slate-900 dark:text-white text-xs">
-                  کارمزد امانت و ودیعه امن (Escrow Protection Fee):
+                  جریان اصلی — اشتراک پیشنهادی ترمیار پلاس (Freemium Pro):
                 </strong>
                 <p className="text-slate-600 dark:text-slate-400 text-[11px] mt-0.5 leading-relaxed">
-                  هنگامی که کسی کالا را رزرو می‌کند، ۱۰٪ از مبلغ کرایه به عنوان کارمزد پلتفرم و ضمانت سلامت کالا به حساب سامانه واریز می‌شود.
+                  بکاپ‌گیری ابری میان موبایل و لپ‌تاپ، آرشیو نامحدود ترم‌های گذشته، یادآورهای پیامکی/تلگرامی و تحلیل‌های چندترمی (قیمت‌گذاری نهایی منوط به آزمون میدان Van Westendorp است و در نسخه فعلی شبیه‌سازی تئوریک است).
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40">
-              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40">
+              <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
                 ۲
               </span>
               <div>
                 <strong className="block font-bold text-slate-900 dark:text-white text-xs">
-                  نردبان و آگهی فوری شب امتحان (Urgent Promoted Listing):
+                  جریان مکمل — کارمزد قابل تنظیم و پیش‌فاکتور بازارچه خوابگاهی:
                 </strong>
                 <p className="text-slate-600 dark:text-slate-400 text-[11px] mt-0.5 leading-relaxed">
-                  دانشجویی که فردا امتحان دارد می‌تواند با پرداخت مبلغ اندک (مثلاً ۱۰ تا ۲۰ هزار تومان)، درخواست نیازش را در بالای تمام خوابگاه‌ها پین کند.
+                  در بازارچه مکمل خوابگاهی، هنگام ثبت درخواست و صدور پیش‌فاکتور، کارمزد پلتفرم (پیش‌فرض ۵٪ و قابل تنظیم در پنل بازارچه) و ودیعه امانت محاسبه می‌شود. فرآیند پرداخت این بخش در نسخه کنونی <strong>شبیه‌سازی دانشگاهی</strong> است.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40">
-              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50">
+              <span className="w-6 h-6 rounded-lg bg-slate-700 text-white font-bold text-xs flex items-center justify-center shrink-0">
                 ۳
               </span>
               <div>
                 <strong className="block font-bold text-slate-900 dark:text-white text-xs">
-                  حراجی و واگذاری پایان ترم (Graduation Moving Out Pack):
+                  آگهی فوری («کی داره؟») و بسته‌های پایان ترم (آتی):
                 </strong>
                 <p className="text-slate-600 dark:text-slate-400 text-[11px] mt-0.5 leading-relaxed">
-                  دانشجویان فارغ‌التحصیل خرداد و شهریور وسایل سنگین (یخچال کوچک، فرش، جا کفشی) را به ورودی‌های جدید می‌فروشند و سامانه برای فروش پکیج‌ها کارمزد می‌گیرد.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40">
-              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
-                ۴
-              </span>
-              <div>
-                <strong className="block font-bold text-slate-900 dark:text-white text-xs">
-                  اسپانسرشیپ خدمات اطراف دانشگاه:
-                </strong>
-                <p className="text-slate-600 dark:text-slate-400 text-[11px] mt-0.5 leading-relaxed">
-                  تکثیرات و انتشارات دانشگاه، لوازم‌التحریرها، کافه‌های دانشجویی و خدمات چاپ ارزان می‌توانند در بنرهای بومی دانشگاه تبلیغ کنند.
+                  پین‌کردن اختیاری درخواست‌های اضطراری شب امتحان و بسته‌های واگذاری پایان ترم به ورودی‌های جدید به عنوان جریان‌های توسعه آتی پس از پایداری کاربر فعال.
                 </p>
               </div>
             </div>
@@ -176,12 +162,10 @@ export const MonetizationPitchModal: React.FC<MonetizationPitchModalProps> = ({
         <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs space-y-1.5">
           <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-200">
             <ShieldCheck className="w-4 h-4 text-amber-600" />
-            <span>چگونه ریسک آسیب یا سرقت کالا در خوابگاه حل می‌شود؟</span>
+            <span>توجه شفاف دانشگاهی (حالت شبیه‌سازی):</span>
           </div>
           <p className="text-amber-800 dark:text-amber-300 text-[11px] leading-relaxed">
-            ۱. امانت با کارت دانشجویی فیزیکی یا گرو نگه داشتن ودیعه نقدی در لابی. <br />
-            ۲. عضویت مشروط به تأیید شماره دانشجویی یا شماره اتاق و بلوک خوابگاه. <br />
-            ۳. امتیازدهی و نظرات کاربران؛ دانشجوی بدحساب فوراً از سامانه مسدود می‌شود.
+            در نسخه فعلی وب‌اپلیکیشن، تمامی پرداخت‌ها، اشتراک پلاس و پیش‌فاکتورهای بازارچه برای نمایش و ارزیابی فرآیند در پروژه درس تجارت الکترونیک شبیه‌سازی شده‌اند و هیچ تراکنش بانکی واقعی (شاپرکی) یا احراز هویت سمت سرور متصل نیست.
           </p>
         </div>
 

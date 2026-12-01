@@ -73,8 +73,18 @@ export const GolestanScheduleImportModal: React.FC<GolestanScheduleImportModalPr
   const [importMode, setImportMode] = useState<'replace' | 'merge'>('replace');
   const [shouldUpdateProfile, setShouldUpdateProfile] = useState<boolean>(true);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
+  const [pendingCloseConfirm, setPendingCloseConfirm] = useState<boolean>(false);
 
   if (!isOpen) return null;
+
+  const requestClose = () => {
+    if (hasUnsavedChanges) {
+      setPendingCloseConfirm(true);
+      return;
+    }
+    setPendingCloseConfirm(false);
+    onClose();
+  };
 
   // Process a File (PDF or Image)
   const processFile = async (file: File) => {
@@ -239,9 +249,10 @@ export const GolestanScheduleImportModal: React.FC<GolestanScheduleImportModalPr
   // Convert edited sessions into Course[] hierarchy
   const handleFinalConfirm = () => {
     if (editableSessions.length === 0) {
-      alert('حداقل یک جلسه باید در جدول وجود داشته باشد.');
+      setErrorMessage('حداقل یک جلسه باید در جدول وجود داشته باشد.');
       return;
     }
+    setErrorMessage(null);
 
     // Group sessions by courseName
     const courseMap = new Map<string, Course>();
@@ -346,18 +357,40 @@ export const GolestanScheduleImportModal: React.FC<GolestanScheduleImportModalPr
           </div>
 
           <button
-            onClick={() => {
-              if (hasUnsavedChanges) {
-                if (!window.confirm('آیا مطمئنید که می‌خواهید پنجره را ببندید؟')) return;
-              }
-              onClose();
-            }}
-            className="p-1.5 sm:p-2 rounded-xl text-[#707B96] hover:text-[#F1F3FA] hover:bg-white/[0.06] transition-colors"
+            type="button"
+            onClick={requestClose}
+            className="p-1.5 sm:p-2 rounded-xl text-[#707B96] hover:text-[#F1F3FA] hover:bg-white/[0.06] transition-colors cursor-pointer"
             aria-label="بستن"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        {pendingCloseConfirm && (
+          <div className="px-4 sm:px-6 py-2.5 bg-amber-500/15 border-b border-amber-500/30 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
+            <span className="font-bold">تغییرات استخراج‌شده ذخیره نشده است. آیا مطمئن به بستن پنجره هستید؟</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPendingCloseConfirm(false)}
+                className="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                ادامه ویرایش
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingCloseConfirm(false);
+                  setHasUnsavedChanges(false);
+                  onClose();
+                }}
+                className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold cursor-pointer"
+              >
+                بستن بدون ذخیره
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Modal Body */}
         <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5">
@@ -696,13 +729,8 @@ export const GolestanScheduleImportModal: React.FC<GolestanScheduleImportModalPr
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                if (hasUnsavedChanges) {
-                  if (!window.confirm('آیا مطمئنید که می‌خواهید پنجره را ببندید؟')) return;
-                }
-                onClose();
-              }}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-[#A6AEC3] hover:text-white hover:bg-white/[0.06] transition-colors"
+              onClick={requestClose}
+              className="px-4 py-2 rounded-xl text-xs font-semibold text-[#A6AEC3] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
             >
               انصراف
             </button>

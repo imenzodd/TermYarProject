@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { X, CheckCircle2, Calendar, Clock } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { X, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Priority, Task, TaskType, Course } from '../types';
 import { getTodayJalaliString } from '../utils/persian';
+import { validateJalaliDate, validateRequiredText } from '../utils/validation';
 
 interface NewTaskModalProps {
   isOpen: boolean;
@@ -25,19 +26,45 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
   const [time, setTime] = useState('18:00');
   const [priority, setPriority] = useState<Priority>('medium');
   const [notes, setNotes] = useState('');
+  const [errors, setErrors] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setType(initialType);
+      setErrors([]);
+      if (!courseName && courses[0]?.name) {
+        setCourseName(courses[0].name);
+      }
+    }
+  }, [isOpen, initialType, courses]);
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    const nextErrors: string[] = [];
+
+    const titleErr = validateRequiredText(title, 'عنوان کار', 3);
+    if (titleErr) nextErrors.push(titleErr);
+
+    const dateErr = validateJalaliDate(date);
+    if (dateErr) nextErrors.push(dateErr);
+
+    if (!time.trim()) {
+      nextErrors.push('لطفاً ساعت تحویل یا امتحان را مشخص کنید.');
+    }
+
+    if (nextErrors.length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
 
     const newTask: Task = {
       id: `t_${Date.now()}`,
       title: title.trim(),
       type,
       courseName: courseName || undefined,
-      date,
+      date: date.trim(),
       time,
       priority,
       done: false,
@@ -45,15 +72,15 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
     };
 
     onAddTask(newTask);
-    onClose();
     setTitle('');
     setNotes('');
+    setErrors([]);
+    onClose();
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
       <div className="glass-panel bg-[#0B1020]/95 backdrop-blur-2xl rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-white/[0.12] shadow-2xl p-4 sm:p-6 space-y-4 text-right">
-        
         <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-[#663AF3]/20 border border-[#663AF3]/35 text-[#65D5FF]">
@@ -64,6 +91,7 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg text-[#707B96] hover:text-[#F1F3FA] hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
@@ -71,14 +99,13 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
+        <form onSubmit={handleSubmit} noValidate className="space-y-3.5 text-xs">
           <div>
             <label className="block font-bold text-[#A6AEC3] mb-1.5">
-              عنوان کار:
+              عنوان کار *
             </label>
             <input
               type="text"
-              required
               placeholder="مثلاً: حل تمرین فصل ۳ فیزیک یا امتحان میان‌ترم"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -125,11 +152,11 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-bold text-[#A6AEC3] mb-1.5">
-                تاریخ شمسی:
+                تاریخ شمسی *
               </label>
               <input
                 type="text"
-                placeholder="۱۴۰۴/۰۸/۲۴"
+                placeholder="۱۴۰۵/۰۸/۲۴"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 className="w-full p-2.5 rounded-xl bg-[#11182A]/90 border border-white/[0.08] text-[#F1F3FA] placeholder-[#707B96] outline-none focus:border-[#663AF3]"
@@ -138,7 +165,7 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
 
             <div>
               <label className="block font-bold text-[#A6AEC3] mb-1.5">
-                ساعت:
+                ساعت *
               </label>
               <input
                 type="time"
@@ -188,6 +215,17 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
             />
           </div>
 
+          {errors.length > 0 && (
+            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 space-y-1">
+              {errors.map((err, idx) => (
+                <div key={idx} className="flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{err}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/[0.08]">
             <button
               type="button"
@@ -204,7 +242,6 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
             </button>
           </div>
         </form>
-
       </div>
     </div>
   );

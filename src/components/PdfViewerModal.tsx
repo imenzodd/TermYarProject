@@ -66,12 +66,14 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
   const [shareVisibility, setShareVisibility] = useState<ResourceVisibility>(resource.visibility || 'private');
   const [downloadAllowed, setDownloadAllowed] = useState<boolean>(resource.downloadAllowed ?? true);
   const [copySuccess, setCopySuccess] = useState(false);
+  const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
 
   useEffect(() => {
     setCurrentPage(1);
     setZoomLevel(100);
     setShareVisibility(resource.visibility || 'private');
     setDownloadAllowed(resource.downloadAllowed ?? true);
+    setDownloadNotice(null);
   }, [resource.id]);
 
   // Handle Fullscreen toggle
@@ -104,7 +106,10 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
   // Download handler
   const handleDownload = () => {
     if (!downloadAllowed && shareVisibility !== 'private') {
-      alert(isFa ? 'امکان دانلود توسط مالک منبع محدود شده است.' : 'Downloading has been restricted by the owner.');
+      setDownloadNotice(
+        isFa ? 'امکان دانلود توسط مالک منبع محدود شده است.' : 'Downloading has been restricted by the owner.'
+      );
+      setTimeout(() => setDownloadNotice(null), 3500);
       return;
     }
 
@@ -237,6 +242,13 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
               </p>
             </div>
           </div>
+
+          {downloadNotice && (
+            <div className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-1.5">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{downloadNotice}</span>
+            </div>
+          )}
 
           {/* Center: Page Navigation Controls (Desktop & Tablet) */}
           <div className="hidden md:flex items-center gap-2 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-xl px-2.5 py-1">

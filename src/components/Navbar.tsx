@@ -6,11 +6,10 @@ import {
   Globe,
   Menu,
   Compass,
-  Sun,
-  Moon,
   CheckCircle2,
 } from 'lucide-react';
 import { Task, UserProfile } from '../types';
+import { ThemeToggleButton } from './ThemeToggleButton';
 
 interface NavbarProps {
   user: UserProfile;
@@ -116,29 +115,12 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         {/* Theme Switcher */}
         {toggleDarkMode && (
-          <button
-            type="button"
-            onClick={toggleDarkMode}
-            className="h-9 flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-medium bg-slate-50 hover:bg-slate-100 dark:bg-[#11182A]/70 dark:hover:bg-white/[0.08] text-slate-700 dark:text-[#A6AEC3] hover:text-slate-900 dark:hover:text-[#F1F3FA] border border-slate-200/90 dark:border-white/[0.08] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-            title={
-              darkMode
-                ? isFa ? 'تغییر به تم روشن' : 'Switch to Light Mode'
-                : isFa ? 'تغییر به تم تیره' : 'Switch to Dark Mode'
-            }
-            aria-label={darkMode ? (isFa ? 'تم روشن' : 'Light mode') : (isFa ? 'تم تیره' : 'Dark mode')}
-          >
-            {darkMode ? (
-              <>
-                <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span className="hidden md:inline text-[11px]">{isFa ? 'روشن' : 'Light'}</span>
-              </>
-            ) : (
-              <>
-                <Moon className="w-3.5 h-3.5 text-[#663AF3] shrink-0" />
-                <span className="hidden md:inline text-[11px]">{isFa ? 'تیره' : 'Dark'}</span>
-              </>
-            )}
-          </button>
+          <ThemeToggleButton
+            darkMode={darkMode}
+            onToggle={toggleDarkMode}
+            lang={lang}
+            variant="navbar"
+          />
         )}
 
         {/* Language Toggle */}

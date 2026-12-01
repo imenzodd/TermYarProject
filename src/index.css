@@ -21,6 +21,8 @@
   --text-muted: #707B96;
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-border-hover: rgba(102, 58, 243, 0.35);
+  --ty-theme-duration: 450ms;
+  --ty-theme-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --sat: env(safe-area-inset-top, 0px);
   --sar: env(safe-area-inset-right, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
@@ -46,13 +48,65 @@ body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
   max-width: 100vw;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color var(--ty-theme-duration) var(--ty-theme-ease), color var(--ty-theme-duration) var(--ty-theme-ease);
 }
 
 html {
   overflow-x: clip;
   max-width: 100vw;
   background-color: var(--bg-space);
+  transition: background-color var(--ty-theme-duration) var(--ty-theme-ease);
+}
+
+/* Synchronized page-wide color transition at the exact same moment & pace as the Sun <-> Moon morph */
+html.ty-theme-transitioning,
+html.ty-theme-transitioning *:not(.ty-theme-icon):not(.ty-theme-icon *),
+html.ty-theme-transitioning *::before,
+html.ty-theme-transitioning *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow, opacity !important;
+  transition-duration: var(--ty-theme-duration) !important;
+  transition-timing-function: var(--ty-theme-ease) !important;
+}
+
+/* Theme Toggle Morphing SVG (Speed: Normal = 450ms, Feel: Gentle) */
+.ty-theme-icon {
+  transition: color var(--ty-theme-duration) var(--ty-theme-ease);
+}
+
+.ty-theme-icon .ty-theme-rays,
+.ty-theme-icon .ty-theme-core,
+.ty-theme-icon .ty-theme-cutout {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition:
+    transform var(--ty-theme-duration) var(--ty-theme-ease),
+    opacity var(--ty-theme-duration) var(--ty-theme-ease);
+}
+
+.ty-theme-icon--sun .ty-theme-rays {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.ty-theme-icon--moon .ty-theme-rays {
+  transform: scale(0);
+  opacity: 0;
+}
+
+.ty-theme-icon--sun .ty-theme-core {
+  transform: scale(0.66);
+}
+
+.ty-theme-icon--moon .ty-theme-core {
+  transform: scale(1);
+}
+
+.ty-theme-icon--sun .ty-theme-cutout {
+  transform: translate(15px, -13px);
+}
+
+.ty-theme-icon--moon .ty-theme-cutout {
+  transform: translate(2.1px, -1.85px);
 }
 
 /* Atmospheric Layered Canvas (Dark Mode Default) */
@@ -489,6 +543,20 @@ html.light select option {
   }
   .animate-fadeIn {
     animation: none !important;
+  }
+  html,
+  body,
+  html.ty-theme-transitioning,
+  html.ty-theme-transitioning *,
+  html.ty-theme-transitioning *::before,
+  html.ty-theme-transitioning *::after,
+  .ty-theme-icon,
+  .ty-theme-icon .ty-theme-rays,
+  .ty-theme-icon .ty-theme-core,
+  .ty-theme-icon .ty-theme-cutout {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
 

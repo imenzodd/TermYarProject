@@ -20,11 +20,12 @@ import {
   ArrowRight,
   Sliders,
   Database,
-  Sun,
-  Moon,
+  AlertCircle,
 } from 'lucide-react';
 import { UserProfile } from '../types';
+import { validateRequiredText } from '../utils/validation';
 import { BackButton } from './BackButton';
+import { ThemeToggleButton } from './ThemeToggleButton';
 
 interface SettingsViewProps {
   user: UserProfile;
@@ -62,6 +63,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [reminderClasses, setReminderClasses] = useState<boolean>(true);
   const [reminderTasks, setReminderTasks] = useState<boolean>(true);
   const [savedSuccess, setSavedSuccess] = useState<boolean>(false);
+  const [statusMessage, setStatusMessage] = useState<string>('');
+  const [profileErrors, setProfileErrors] = useState<string[]>([]);
+  const [confirmAction, setConfirmAction] = useState<'reset' | 'clear' | null>(null);
   const [isFormDirty, setIsFormDirty] = useState<boolean>(false);
 
   const handleProfileFieldChange = (field: keyof UserProfile, value: string) => {
@@ -71,8 +75,34 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    onSaveProfile(profileForm);
+    const errs: string[] = [];
+    const nameErr = validateRequiredText(profileForm.name, 'نام و نام خانوادگی', 2);
+    if (nameErr) errs.push(nameErr);
+
+    const uniErr = validateRequiredText(profileForm.university, 'نام دانشگاه', 2);
+    if (uniErr) errs.push(uniErr);
+
+    if (semesterWeeks < 10 || semesterWeeks > 24) {
+      errs.push('تعداد هفته‌های ترم باید بین ۱۰ تا ۲۴ هفته باشد.');
+    }
+    if (currentWeek < 1 || currentWeek > semesterWeeks) {
+      errs.push('هفته جاری باید بین ۱ تا کل هفته‌های ترم باشد.');
+    }
+
+    if (errs.length > 0) {
+      setProfileErrors(errs);
+      return;
+    }
+
+    setProfileErrors([]);
+    onSaveProfile({
+      ...profileForm,
+      name: profileForm.name.trim(),
+      university: profileForm.university.trim(),
+      major: profileForm.major.trim(),
+    });
     setIsFormDirty(false);
+    setStatusMessage(isFa ? 'تنظیمات با موفقیت ذخیره شد!' : 'Settings saved!');
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 2500);
   };
@@ -126,7 +156,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         {savedSuccess && (
           <div className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/15 text-emerald-300 rounded-xl text-xs font-bold border border-emerald-500/30 animate-fade-in self-start sm:self-auto shadow-[0_0_15px_rgba(16,185,129,0.2)]">
             <Check className="w-4 h-4 text-emerald-400" />
-            <span>{isFa ? 'تنظیمات با موفقیت ذخیره شد!' : 'Settings saved!'}</span>
+            <span>{statusMessage}</span>
           </div>
         )}
       </div>
@@ -219,6 +249,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 />
               </div>
             </div>
+
+            {profileErrors.length > 0 && (
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs space-y-1">
+                {profileErrors.map((err, idx) => (
+                  <div key={idx} className="flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{err}</span>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <div className="pt-2 flex justify-end">
               <button
@@ -363,7 +404,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div className="p-3.5 bg-[#11182A]/80 rounded-2xl border border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#663AF3]/15 to-[#39A7FF]/15 dark:from-[#663AF3]/20 dark:to-[#39A7FF]/20 border border-slate-200 dark:border-white/[0.08] flex items-center justify-center text-indigo-600 dark:text-[#65D5FF] shrink-0">
-                    {darkMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-amber-500" />}
+                    <Sliders className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="text-xs font-bold text-[#F1F3FA]">
@@ -371,39 +412,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     </div>
                     <div className="text-[11px] text-[#A6AEC3] mt-0.5">
                       {darkMode
-                        ? isFa ? 'تم شیشه‌ای تیره (Dark Liquid Glass)' : 'Futuristic Liquid Glass Dark'
-                        : isFa ? 'تم روشن و سفید (هم‌راستا با صفحه اصلی)' : 'Crisp Light Editorial'}
+                        ? isFa ? 'حالت فعلی: تم شیشه‌ای تیره (Dark Liquid Glass)' : 'Current: Futuristic Liquid Glass Dark'
+                        : isFa ? 'حالت فعلی: تم روشن و سفید' : 'Current: Crisp Light Editorial'}
                     </div>
                   </div>
                 </div>
 
                 {toggleDarkMode && (
-                  <div className="flex items-center gap-1 bg-white dark:bg-[#0B1020] p-1 rounded-xl border border-slate-200 dark:border-white/[0.08] self-end sm:self-auto shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => { if (darkMode) toggleDarkMode(); }}
-                      className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        !darkMode
-                          ? 'bg-gradient-to-r from-[#663AF3] to-[#39A7FF] text-white shadow-xs'
-                          : 'text-[#A6AEC3] hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      <Sun className="w-3.5 h-3.5" />
-                      <span>{isFa ? 'روشن' : 'Light'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { if (!darkMode) toggleDarkMode(); }}
-                      className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        darkMode
-                          ? 'bg-gradient-to-r from-[#663AF3] to-[#39A7FF] text-white shadow-xs'
-                          : 'text-[#A6AEC3] hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      <Moon className="w-3.5 h-3.5" />
-                      <span>{isFa ? 'تیره' : 'Dark'}</span>
-                    </button>
-                  </div>
+                  <ThemeToggleButton
+                    darkMode={Boolean(darkMode)}
+                    onToggle={toggleDarkMode}
+                    lang={lang}
+                    variant="settings"
+                    className="self-end sm:self-auto"
+                  />
                 )}
               </div>
             </div>
@@ -490,41 +512,103 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <ArrowRight className="w-3.5 h-3.5 text-[#707B96] rtl:rotate-180" />
               </button>
 
-              <button
-                onClick={onResetToSampleData}
-                className="w-full p-3.5 bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/15 rounded-2xl border border-amber-200 dark:border-amber-500/20 text-right transition-colors flex items-center justify-between cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5">
-                  <RefreshCw className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                  <div>
-                    <div className="text-xs font-bold text-amber-800 dark:text-amber-300">
-                      {isFa ? 'بازنشانی داده‌های نمونه اولیه' : 'Reset to Sample Data'}
-                    </div>
-                    <div className="text-[10px] text-amber-700/80 dark:text-amber-400/60">
-                      {isFa ? 'بارگذاری دروس و اطلاعات پیش‌فرض' : 'Restore initial courses'}
-                    </div>
+              {confirmAction === 'reset' ? (
+                <div className="p-3.5 bg-amber-50 dark:bg-amber-500/15 rounded-2xl border border-amber-300 dark:border-amber-500/30 space-y-2.5 text-xs">
+                  <div className="font-bold text-amber-900 dark:text-amber-200">
+                    آیا مطمئن هستید که داده‌های فعلی با داده‌های نمونه اولیه بازنشانی شوند؟
+                  </div>
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmAction(null)}
+                      className="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white/10 cursor-pointer"
+                    >
+                      انصراف
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onResetToSampleData();
+                        setConfirmAction(null);
+                        setStatusMessage('داده‌های نمونه اولیه با موفقیت بازنشانی شدند.');
+                        setSavedSuccess(true);
+                        setTimeout(() => setSavedSuccess(false), 2500);
+                      }}
+                      className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold cursor-pointer"
+                    >
+                      تایید بازنشانی
+                    </button>
                   </div>
                 </div>
-                <ArrowRight className="w-3.5 h-3.5 text-amber-600/70 dark:text-amber-400/60 rtl:rotate-180" />
-              </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction('reset')}
+                  className="w-full p-3.5 bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/15 rounded-2xl border border-amber-200 dark:border-amber-500/20 text-right transition-colors flex items-center justify-between cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <RefreshCw className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <div>
+                      <div className="text-xs font-bold text-amber-800 dark:text-amber-300">
+                        {isFa ? 'بازنشانی داده‌های نمونه اولیه' : 'Reset to Sample Data'}
+                      </div>
+                      <div className="text-[10px] text-amber-700/80 dark:text-amber-400/60">
+                        {isFa ? 'بارگذاری دروس و اطلاعات پیش‌فرض' : 'Restore initial courses'}
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-amber-600/70 dark:text-amber-400/60 rtl:rotate-180" />
+                </button>
+              )}
 
-              <button
-                onClick={onClearAllData}
-                className="w-full p-3.5 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/15 rounded-2xl border border-rose-200 dark:border-rose-500/20 text-right transition-colors flex items-center justify-between cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Trash2 className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-                  <div>
-                    <div className="text-xs font-bold text-rose-800 dark:text-rose-300">
-                      {isFa ? 'پاک‌سازی تمام داده‌ها' : 'Clear All Data'}
-                    </div>
-                    <div className="text-[10px] text-rose-700/80 dark:text-rose-400/60">
-                      {isFa ? 'خالی کردن تمامی رکوردها' : 'Start with fresh empty canvas'}
-                    </div>
+              {confirmAction === 'clear' ? (
+                <div className="p-3.5 bg-rose-50 dark:bg-rose-500/15 rounded-2xl border border-rose-300 dark:border-rose-500/30 space-y-2.5 text-xs">
+                  <div className="font-bold text-rose-900 dark:text-rose-200">
+                    هشدار: تمام دروس، تکالیف، تراکنش‌ها و یادداشت‌های ذخیره‌شده در این مرورگر پاک خواهند شد.
+                  </div>
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmAction(null)}
+                      className="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white/10 cursor-pointer"
+                    >
+                      انصراف
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClearAllData();
+                        setConfirmAction(null);
+                        setStatusMessage('تمامی داده‌ها پاک‌سازی شدند.');
+                        setSavedSuccess(true);
+                        setTimeout(() => setSavedSuccess(false), 2500);
+                      }}
+                      className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold cursor-pointer"
+                    >
+                      پاک‌سازی قطعی
+                    </button>
                   </div>
                 </div>
-                <ArrowRight className="w-3.5 h-3.5 text-rose-600/70 dark:text-rose-400/60 rtl:rotate-180" />
-              </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction('clear')}
+                  className="w-full p-3.5 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/15 rounded-2xl border border-rose-200 dark:border-rose-500/20 text-right transition-colors flex items-center justify-between cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Trash2 className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                    <div>
+                      <div className="text-xs font-bold text-rose-800 dark:text-rose-300">
+                        {isFa ? 'پاک‌سازی تمام داده‌ها' : 'Clear All Data'}
+                      </div>
+                      <div className="text-[10px] text-rose-700/80 dark:text-rose-400/60">
+                        {isFa ? 'خالی کردن تمامی رکوردها' : 'Start with fresh empty canvas'}
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-rose-600/70 dark:text-rose-400/60 rtl:rotate-180" />
+                </button>
+              )}
             </div>
           </div>
         </div>

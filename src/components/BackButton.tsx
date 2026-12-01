@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 
 interface BackButtonProps {
   onBack: () => void;
@@ -22,22 +22,49 @@ export const BackButton: React.FC<BackButtonProps> = ({
   className = '',
   variant = 'subtle',
 }) => {
+  const [confirmingLeave, setConfirmingLeave] = useState(false);
   const isFa = lang === 'fa';
   const defaultLabel = label || (isFa ? 'بازگشت' : 'Back');
   const warningText =
     unsavedWarningMessage ||
     (isFa
-      ? 'شما تغییرات ذخیره‌نشده دارید. آیا مطمئنید که می‌خواهید بدون ذخیره بازگردید؟'
-      : 'You have unsaved changes. Are you sure you want to go back without saving?');
+      ? 'تغییرات ذخیره‌نشده دارید. بدون ذخیره بازگردید؟'
+      : 'Unsaved changes detected. Go back without saving?');
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (hasUnsavedChanges) {
-      const confirmLeave = window.confirm(warningText);
-      if (!confirmLeave) return;
+    if (hasUnsavedChanges && !confirmingLeave) {
+      setConfirmingLeave(true);
+      return;
     }
+    setConfirmingLeave(false);
     onBack();
   };
+
+  if (confirmingLeave) {
+    return (
+      <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs bg-amber-500/15 border border-amber-400/35 text-amber-200 ${className}`}>
+        <span>{warningText}</span>
+        <button
+          type="button"
+          onClick={() => {
+            setConfirmingLeave(false);
+            onBack();
+          }}
+          className="px-2 py-0.5 rounded-lg bg-amber-500/30 hover:bg-amber-500/45 text-amber-100 font-bold transition-colors"
+        >
+          {isFa ? 'بله، بازگشت' : 'Leave'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setConfirmingLeave(false)}
+          className="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#E2E8F0] transition-colors"
+        >
+          {isFa ? 'انصراف' : 'Stay'}
+        </button>
+      </div>
+    );
+  }
 
   if (variant === 'floating') {
     return (

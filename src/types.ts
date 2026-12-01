@@ -95,6 +95,54 @@ export interface NeedRequest {
   status: 'open' | 'fulfilled';
 }
 
+export interface NeedResponse {
+  id: string;
+  needId: string;
+  responderName: string;
+  responderDorm: string;
+  responderTelegram: string;
+  offerMessage: string;
+  createdAtJalali: string;
+  status: 'submitted' | 'accepted';
+}
+
+export interface MarketConfig {
+  commissionRatePercent: number; // نرخ کارمزد قابل تنظیم (پیش‌فرض ۵٪)
+  defaultDepositPercent: number; // درصد ودیعه پیشنهادی در صورت نبود مبلغ ثابت
+}
+
+export type MarketTransactionStatus =
+  | 'invoice_issued'
+  | 'simulated_confirmed'
+  | 'cancelled';
+
+export interface MarketTransaction {
+  id: string;
+  invoiceNumber: string;
+  itemId: string;
+  itemTitle: string;
+  itemCategory: MarketCategory;
+  dealMode: 'rent' | 'sell';
+  rentDays: number;
+  buyerName: string;
+  buyerDorm: string;
+  buyerTelegram: string;
+  sellerName: string;
+  sellerDorm: string;
+  sellerTelegram?: string;
+  sellerPhone?: string;
+  baseAmount: number;
+  depositAmount: number;
+  commissionRatePercent: number;
+  commissionAmount: number;
+  sellerProceeds: number;
+  totalPayable: number;
+  invoiceDateJalali: string;
+  createdAtIso: string;
+  status: MarketTransactionStatus;
+  notes?: string;
+}
+
 export interface UserProfile {
   name: string;
   studentId: string;

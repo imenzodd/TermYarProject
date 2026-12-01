@@ -208,11 +208,11 @@ export const InteractiveBusinessModelCanvas: React.FC = () => {
           <div className="flex items-center gap-2">
             <Layers className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-              بوم تعاملی مدل کسب‌وکار استروالدر (Business Model Canvas)
+              بوم تعاملی مدل کسب‌وکار استروالدر — نسخه فرضیه اولیه (فاز اول)
             </h3>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-            برای بررسی عمیق هر یک از ۹ مؤلفه حیاتی مدل کسب‌وکار ترم‌یار، روی کارت مربوطه کلیک کنید.
+            این بوم، مستندات تاریخی فرضیه اولیه فاز ۱ (پیش از بازنگری نرخ کارمزد و مدل درآمدی) است. نسخه نهایی و یکدست‌سازی‌شده بر پایه مدل <strong>فریمیوم + بازارچه مکمل</strong> در بخش <strong>«فاز دوم (۴): بوم مدل کسب‌وکار»</strong> ارائه شده است.
           </p>
         </div>
         <div className="flex items-center gap-2">

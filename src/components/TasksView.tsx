@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { CheckSquare, Plus, Trash2, Calendar, Clock, Filter, AlertCircle, CheckCircle2, CalendarPlus, Check } from 'lucide-react';
-import { Priority, Task, TaskType } from '../types';
+import { CheckSquare, Plus, Trash2, Calendar, Clock, CheckCircle2, CalendarPlus, Check, Heart, RotateCcw } from 'lucide-react';
+import { Task, TaskType } from '../types';
 import { toPersianDigits } from '../utils/persian';
 import { exportExamsToIcs } from '../utils/scheduleExport';
 import { BackButton } from './BackButton';
@@ -11,6 +11,8 @@ interface TasksViewProps {
   onDeleteTask: (taskId: string) => void;
   onOpenNewTaskModal: (defaultType?: TaskType) => void;
   isExamOnly?: boolean;
+  favoriteIds?: string[];
+  onToggleFavorite?: (id: string) => void;
   onBack?: () => void;
 }
 
@@ -20,6 +22,8 @@ export const TasksView: React.FC<TasksViewProps> = ({
   onDeleteTask,
   onOpenNewTaskModal,
   isExamOnly = false,
+  favoriteIds = [],
+  onToggleFavorite,
   onBack,
 }) => {
   const [filterType, setFilterType] = useState<string>(isExamOnly ? 'exam' : 'all');
@@ -162,10 +166,40 @@ export const TasksView: React.FC<TasksViewProps> = ({
       {/* Task Rows List */}
       <div className="space-y-3">
         {filteredTasks.length === 0 ? (
-          <div className="glass-card p-12 text-center rounded-2xl border border-white/[0.08] text-[#707B96]">
-            <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-[#39A7FF]/40" />
-            <p className="font-bold text-sm text-[#A6AEC3]">هیچ موردی با این فیلتر ثبت نشده است.</p>
-            <p className="text-xs text-[#707B96] mt-1">با کلیک روی دکمه ثبت مورد جدید، تسک‌های ترم را مدیریت کنید.</p>
+          <div className="glass-card p-10 text-center rounded-2xl border border-white/[0.08] text-[#707B96] space-y-3">
+            <CheckCircle2 className="w-12 h-12 mx-auto text-[#39A7FF]/40" />
+            <p className="font-bold text-sm text-[#A6AEC3]">
+              {tasks.length === 0
+                ? 'هنوز هیچ تکلیف یا امتحانی ثبت نشده است.'
+                : 'هیچ موردی با این فیلتر یافت نشد.'}
+            </p>
+            <p className="text-xs text-[#707B96] max-w-md mx-auto">
+              می‌توانید فیلترها را به حالت همه بازگردانید یا مورد جدیدی به برنامه ترم اضافه کنید.
+            </p>
+            <div className="flex items-center justify-center gap-2 pt-1">
+              {(filterType !== 'all' || filterPriority !== 'all' || filterStatus !== 'all') && !isExamOnly && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterType('all');
+                    setFilterPriority('all');
+                    setFilterStatus('all');
+                  }}
+                  className="btn-secondary-futuristic text-xs px-4 py-2 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>پاک‌کردن فیلترها</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onOpenNewTaskModal(isExamOnly ? 'exam' : 'homework')}
+                className="btn-primary-futuristic text-xs px-4 py-2 flex items-center gap-1.5 cursor-pointer font-bold"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{isExamOnly ? 'ثبت امتحان جدید' : 'ثبت تکلیف جدید'}</span>
+              </button>
+            </div>
           </div>
         ) : (
           filteredTasks.map((task) => (
@@ -242,7 +276,23 @@ export const TasksView: React.FC<TasksViewProps> = ({
                   {task.type === 'homework' ? 'تکلیف' : task.type === 'project' ? 'پروژه' : task.type === 'exam' ? 'امتحان' : 'مطالعه'}
                 </span>
 
+                {onToggleFavorite && (
+                  <button
+                    type="button"
+                    onClick={() => onToggleFavorite(task.id)}
+                    title={favoriteIds.includes(task.id) ? 'حذف از نشان‌شده‌ها' : 'افزودن به نشان‌شده‌ها'}
+                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                      favoriteIds.includes(task.id)
+                        ? 'text-rose-500 bg-rose-500/10'
+                        : 'text-[#707B96] hover:text-rose-400 hover:bg-white/[0.06]'
+                    }`}
+                  >
+                    <Heart className={`w-4 h-4 ${favoriteIds.includes(task.id) ? 'fill-current' : ''}`} />
+                  </button>
+                )}
+
                 <button
+                  type="button"
                   onClick={() => onDeleteTask(task.id)}
                   className="p-1.5 text-[#707B96] hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition-colors cursor-pointer"
                   title="حذف کار"

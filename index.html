@@ -13,6 +13,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script>
+      // Apply saved visitor theme before first paint (defaults to dark mode)
+      try {
+        var savedTheme = localStorage.getItem('ty_dark_mode');
+        var isDark = savedTheme !== null ? savedTheme === 'true' : true;
+        document.documentElement.classList.add(isDark ? 'dark' : 'light');
+        document.documentElement.classList.remove(isDark ? 'light' : 'dark');
+      } catch (e) {}
+
       // Only execute offline redirection if explicitly opened via local file protocol (file://)
       if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
         var p = window.location.pathname;
@@ -22,7 +30,7 @@
       }
     </script>
   </head>
-  <body class="bg-[#080B16] text-[#F1F3FA] antialiased selection:bg-[#663AF3] selection:text-white">
+  <body class="bg-[#F6F7FB] dark:bg-[#080B16] text-[#0F172A] dark:text-[#F1F3FA] antialiased selection:bg-[#663AF3] selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

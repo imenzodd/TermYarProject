@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { CalendarDays, Clock, MapPin, User, Plus, X, Sparkles, ImageDown, Check } from 'lucide-react';
+import { CalendarDays, Clock, MapPin, User, Plus, X, Sparkles, ImageDown, Check, AlertCircle } from 'lucide-react';
 import { Course, CourseSchedule } from '../types';
 import { PERSIAN_DAYS, getJalaliWeekDays, toPersianDigits } from '../utils/persian';
 import { repairLegacyGolestanGluedText, timeToMinutes } from '../utils/golestanParser';
 import { exportScheduleToPng } from '../utils/scheduleExport';
+import { validateRequiredText, validateTimeRange } from '../utils/validation';
 import { BackButton } from './BackButton';
 
 interface WeeklyScheduleViewProps {
@@ -34,6 +35,8 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
   const [startTime, setStartTime] = useState('10:30');
   const [endTime, setEndTime] = useState('12:00');
   const [room, setRoom] = useState(isFa ? 'کلاس ۱۰۲ تالارها' : 'Room 302, Science Hall');
+  const [scheduleWarning, setScheduleWarning] = useState<string | null>(null);
+  const [slotErrors, setSlotErrors] = useState<string[]>([]);
 
   const weekDays = getJalaliWeekDays();
   const timeSlots = ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'];
@@ -87,12 +90,27 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
 
   const handleSaveSlot = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedCourseId) return;
+    const errs: string[] = [];
+    if (!selectedCourseId) {
+      errs.push('لطفاً یک درس را انتخاب کنید.');
+    }
+    const timeErr = validateTimeRange(startTime, endTime);
+    if (timeErr) errs.push(timeErr);
+
+    const roomErr = validateRequiredText(room, 'محل کلاس یا دانشکده', 2);
+    if (roomErr) errs.push(roomErr);
+
+    if (errs.length > 0) {
+      setSlotErrors(errs);
+      return;
+    }
+
+    setSlotErrors([]);
     onAddScheduleSlot(selectedCourseId, {
       day: Number(selectedDay),
       startTime,
       endTime,
-      room,
+      room: room.trim(),
     });
     setShowAddModal(false);
   };
@@ -188,15 +206,19 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
           )}
 
           <button
+            type="button"
             onClick={() => {
               if (courses.length === 0) {
-                alert(
+                setScheduleWarning(
                   isFa
-                    ? 'برای تنظیم ساعات برنامه هفتگی، لطفاً ابتدا حداقل یک درس را از بخش «دروس و نمرات» اضافه نمایید یا فایل گلستان را بارگذاری کنید.'
-                    : 'Please add at least one course in the Courses section first.'
+                    ? 'برای تنظیم ساعات برنامه هفتگی، لطفاً ابتدا حداقل یک درس را اضافه کنید یا فایل گزارش ۸۸ گلستان را بارگذاری نمایید.'
+                    : 'Please add at least one course first or import from Golestan PDF.'
                 );
                 return;
               }
+              setScheduleWarning(null);
+              setSlotErrors([]);
+              setSelectedCourseId(courses[0]?.id || '');
               setShowAddModal(true);
             }}
             className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-800 dark:text-[#F1F3FA] bg-white dark:bg-white/[0.06] hover:bg-slate-50 dark:hover:bg-white/[0.12] border border-slate-200 dark:border-white/[0.08] flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
@@ -206,6 +228,36 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
           </button>
         </div>
       </div>
+
+      {scheduleWarning && (
+        <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>{scheduleWarning}</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {onOpenGolestanModal && (
+              <button
+                type="button"
+                onClick={() => {
+                  setScheduleWarning(null);
+                  onOpenGolestanModal();
+                }}
+                className="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold cursor-pointer"
+              >
+                بارگذاری گلستان
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setScheduleWarning(null)}
+              className="p-1 text-amber-200 hover:text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Golestan OCR Feature Banner inside Weekly Schedule */}
       {onOpenGolestanModal && (
@@ -508,11 +560,10 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
 
               <div>
                 <label className="block font-bold text-[#F1F3FA] mb-1">
-                  محل کلاس یا دانشکده:
+                  محل کلاس یا دانشکده *
                 </label>
                 <input
                   type="text"
-                  required
                   placeholder="مثلاً: کلاس ۱۰۲ تالارها یا سایت ۲"
                   value={room}
                   onChange={(e) => setRoom(e.target.value)}
@@ -520,17 +571,31 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                 />
               </div>
 
+              {slotErrors.length > 0 && (
+                <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 space-y-1">
+                  {slotErrors.map((err, idx) => (
+                    <div key={idx} className="flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{err}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <div className="flex items-center justify-end gap-2 pt-3">
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-xl text-[#A6AEC3] hover:text-[#F1F3FA] hover:bg-white/[0.06] transition-colors"
+                  onClick={() => {
+                    setSlotErrors([]);
+                    setShowAddModal(false);
+                  }}
+                  className="px-4 py-2 rounded-xl text-[#A6AEC3] hover:text-[#F1F3FA] hover:bg-white/[0.06] transition-colors cursor-pointer"
                 >
                   انصراف
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl btn-primary-futuristic text-white font-bold"
+                  className="px-4 py-2 rounded-xl btn-primary-futuristic text-white font-bold cursor-pointer"
                 >
                   ثبت در تقویم
                 </button>
